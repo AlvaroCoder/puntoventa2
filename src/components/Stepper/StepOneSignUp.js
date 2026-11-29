@@ -1,7 +1,7 @@
 import { VALIDATE_EMAIL } from '@/conexion/login'
 import InputField from '@/elements/InputField'
 import InputPassword from '@/elements/InputPassword'
-import {Title} from '@/components/Titles/Title'
+import {Title} from '@/shared/components/Title'
 import { CheckCircle2, Circle, XCircle, Mail } from 'lucide-react'
 import React, { useState } from 'react'
 

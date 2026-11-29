@@ -2,7 +2,7 @@
 import React, { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ChevronRight, RefreshCw } from 'lucide-react'
-import SwitcherLoader from '@/components/Navigation/SwitcherLoader'
+import SwitcherLoader from '@/shared/components/SwitcherLoader'
 import { useAuth } from '@/Context/AuthContext'
 import { createCaja, abrirCaja } from '@/Connections/caja'
 import { getTiendasByEmpresa } from '@/Connections/tiendas'

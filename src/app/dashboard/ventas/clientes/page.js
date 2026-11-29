@@ -14,7 +14,7 @@ import Image from 'next/image'
 import PrimaryButton from '@/components/Buttons/PrimaryButton'
 import NegativeButton from '@/components/Buttons/NegativeButton'
 import { useRouter } from 'next/navigation'
-import { Title } from '@/components/Titles/Title'
+import { Title } from '@/shared/components/Title'
 import PageClientes from '@/modules/ventas/PageClientes'
 
 const CATEGORIA_BADGE = {

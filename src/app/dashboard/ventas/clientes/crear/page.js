@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ChevronRight, Search } from 'lucide-react'
-import SwitcherLoader from '@/components/Navigation/SwitcherLoader'
+import SwitcherLoader from '@/shared/components/SwitcherLoader'
 import { useAuth } from '@/Context/AuthContext'
 import { createCliente } from '@/Connections/clientes'
 import { toast } from 'react-toastify'

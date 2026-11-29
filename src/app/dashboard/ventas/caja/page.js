@@ -6,7 +6,7 @@ import { AnimatePresence } from 'framer-motion'
 import { useAuth } from '@/Context/AuthContext'
 import { getAllCajas } from '@/Connections/caja'
 import CajaCard from '@/components/Cards/CajaCard'
-import { Title } from '@/components/Titles/Title'
+import { Title } from '@/shared/components/Title'
 import { toast } from 'react-toastify'
 
 function normalizarCaja(caja) {

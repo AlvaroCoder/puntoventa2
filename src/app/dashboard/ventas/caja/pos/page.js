@@ -7,7 +7,7 @@ import PosPanelClients from '@/components/Panel/PosPanelClients'
 import PosLeftPanel from '@/components/Panel/PosLeftPanel'
 import { useAuth } from '@/Context/AuthContext'
 import { getSesionActual } from '@/Connections/caja'
-import SwitcherLoader from '@/components/Navigation/SwitcherLoader'
+import SwitcherLoader from '@/shared/components/SwitcherLoader'
 
 const fmt = v =>
   new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(v ?? 0)

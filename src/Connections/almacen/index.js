@@ -1,16 +1,28 @@
 import { fetchServer } from "@/lib/fetchServer";
 import { fetchWithAuth } from "@/lib/fetchwithAuth";
 
-const BASE = 'http://localhost:8085/api';
+const BASE = '/api/almacen/almacenes';
 
 export async function createAlmacen(data={}) {
-    return fetchWithAuth(`${BASE}/almacen/almacenes`, {method : 'POST', body : data})
+    return fetchServer(`${BASE}`, {method : 'POST', body : data}, 'spring')
 }
 
 export async function getAlmacenesByUser() { 
-    return fetchServer(`${BASE}/almacen/almacenes`)
+    return fetchServer(`${BASE}`)
 }
 
 export async function getAlmacenesByTienda(tiendaId) {
-    return fetchWithAuth(`${BASE}/almacen/almacenes?tiendaId=${tiendaId}`)
+    return fetchWithAuth(`${BASE}?tiendaId=${tiendaId}`)
+}
+
+export async function getAlmacenById(id) {
+    return fetchServer(`${BASE}/${id}`, {}, 'spring')
+}
+
+export async function updateAlmacen(id, data = {}) {
+    return fetchServer(`${BASE}/${id}`, { method: 'PUT', body: data }, 'spring')
+}
+
+export async function deleteAlmacen(id) {
+    return fetchServer(`${BASE}/${id}`, { method: 'DELETE' }, 'spring')
 }

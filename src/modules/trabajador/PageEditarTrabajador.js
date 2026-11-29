@@ -7,7 +7,7 @@ import { getTrabajadorById, getTrabajadorRoles, toggleEstadoTrabajador, updateTr
 import { getAllRoles } from '@/Connections/roles'
 import { getTiendasByUser } from '@/Connections/tiendas'
 import { getCajaByTienda } from '@/Connections/caja'
-import SwitcherLoader from '@/components/Navigation/SwitcherLoader'
+import SwitcherLoader from '@/shared/components/SwitcherLoader'
 
 const ROLE_CARDS = [
   { nombre: 'Administrador', desc: 'Todo el sistema' },

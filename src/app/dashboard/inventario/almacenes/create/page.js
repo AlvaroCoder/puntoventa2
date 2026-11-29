@@ -6,7 +6,7 @@ import { ChevronRight, RefreshCw, Plus, Trash2, Warehouse } from 'lucide-react'
 import { useAuth } from '@/Context/AuthContext'
 import { createAlmacen } from '@/Connections/almacen'
 import { getTiendasByEmpresa } from '@/Connections/tiendas'
-import SwitcherLoader from '@/components/Navigation/SwitcherLoader'
+import SwitcherLoader from '@/shared/components/SwitcherLoader'
 import SearchableSelect from "@/shared/components/Selectables/SearchableSelect";
 
 const TIPO_ALMACEN = ['VITRINA', 'PRINCIPAL', 'DEPOSITO', 'TRANSITO', 'VIRTUAL']
@@ -197,7 +197,6 @@ function AlmacenCard({ almacen, index, total, onChange, onDelete }) {
     )
 }
 
-/* ── página ── */
 export default function Page() {
     const { user }  = useAuth()
     const router    = useRouter()

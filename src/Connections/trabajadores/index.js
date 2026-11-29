@@ -49,3 +49,7 @@ export async function getTrabajadorRoles(id) {
 export async function updateTrabajadorRoles(id, data = {}) {
     return fetchWithAuth(`${BASE}/${id}/roles`, { method: 'PUT', body: data })
 }
+
+export async function getMiEquipo(soloActivos = true) {
+    return fetchWithAuth(`${BASE}/mi-equipo${soloActivos ? '?activo=true' : ''}`)
+}

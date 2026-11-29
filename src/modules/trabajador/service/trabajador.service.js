@@ -25,4 +25,12 @@ export const trabajadorService = {
     async desactivarCodigo(id) {
         return desactivarCodigoUnion(id)
     },
+
+    async getMiEquipo(soloActivos = true) {
+        const res  = await fetch(`/api/trabajador/mi-equipo${soloActivos ? '?activo=true' : ''}`)
+        const json = await res.json()
+        return Array.isArray(json?.data?.data) ? json.data.data
+             : Array.isArray(json?.data)       ? json.data
+             : []
+    },
 }

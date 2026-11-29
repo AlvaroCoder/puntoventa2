@@ -16,7 +16,7 @@ export default function InputFillable({
           onFocus={onFocus}
           onBlur={onBlur}
           placeholder={placeholder}
-          className='text-[26px] font-bold outline-none bg-transparent w-full pb-1.5 transition-all placeholder:font-normal'
+          className='text-xl font-bold outline-none bg-transparent w-full pb-1.5 transition-all placeholder:font-normal'
           style={{
               color: '#1F2F57',
               borderBottom: `2px solid ${nombreFocused ? '#3960A9' : 'rgba(31,47,87,0.12)'}`,

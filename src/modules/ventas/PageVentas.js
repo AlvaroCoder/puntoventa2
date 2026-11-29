@@ -9,7 +9,7 @@ import {
   Lock,
 } from 'lucide-react'
 import CajaCard from '@/components/Cards/CajaCard'
-import SwitcherLoader from '@/components/Navigation/SwitcherLoader'
+import SwitcherLoader from '@/shared/components/SwitcherLoader'
 import MetricCard from '@/components/Cards/MetricCard'
 import { Title } from '@/shared/components/Title'
 
