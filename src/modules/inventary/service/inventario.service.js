@@ -83,6 +83,16 @@ export const inventarioService = {
     const data = await response.json();
     return data?.data || []
   },
+  async generarEtiquetas(ids = []) {
+    const response = await fetch('/api/etiquetas', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(ids),
+    })
+    if (!response.ok) throw new Error('Error al generar etiquetas')
+    const data = await response.json()
+    return data?.data || []
+  },
   async createTienda(body) {
     const response = await fetch("/api/tienda", {
       method: "POST",

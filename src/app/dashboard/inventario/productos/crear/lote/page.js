@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import PageCreateProducto from "@/modules/inventary/PageCreateProducto";
+import EtiquetasModal from "@/modules/inventary/components/EtiquetasModal";
 import useAlmacen from "@/modules/inventary/hooks/useAlmacen";
 import useTrabajador from "@/modules/trabajador/hooks/useTrabajador";
 import { toast } from "react-toastify";
@@ -20,9 +21,13 @@ export default function LotePage() {
     const [pasoActual,          setPasoActual]          = useState(1);
     const [tiendaSeleccionada,  setTiendaSeleccionada]  = useState(null);
     const [almacenSeleccionado, setAlmacenSel]          = useState(null);
-    const [filas,               setFilas]               = useState([]);
     const [guardando,           setGuardando]           = useState(false);
     const [payload,             setPayload]             = useState(null);
+
+    // Post-creación: modal de etiquetas
+    const [mostrarEtiquetas, setMostrarEtiquetas] = useState(false);
+    const [idsCreados,       setIdsCreados]       = useState([]);
+    const [exitosos,         setExitosos]         = useState(0);
 
     const router = useRouter();
 
@@ -36,13 +41,9 @@ export default function LotePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [almacenes]);
 
-    const hayErrores = filas.some(
-        (f) => parseInt(f.stock) > 0 && !f.precio.trim(),
-    );
+    const hayErrores = false;
 
     const handleConfirmar = async () => {
-        if (hayErrores) return;
-
         const productos = payload?.productos;
         const almacenId = payload?.almacen_id ?? almacenSeleccionado?.id ?? null;
 
@@ -98,14 +99,22 @@ export default function LotePage() {
                 }),
             );
 
-            const exitosos = resultados.filter((r) => r.status === "fulfilled").length;
-            const fallidos  = resultados.filter((r) => r.status === "rejected").length;
+            const creados  = resultados.filter((r) => r.status === "fulfilled");
+            const fallidos = resultados.filter((r) => r.status === "rejected").length;
+
+            // Extraer IDs de los productos creados (maneja distintos formatos de respuesta)
+            const ids = creados
+                .map(r => r.value?.data?.id ?? r.value?.data?.data?.id ?? r.value?.id)
+                .filter(Boolean)
 
             if (fallidos > 0) {
-                toast.warning(`${exitosos} producto(s) creados, ${fallidos} no se pudieron registrar`);
-            } else {
-                toast.success(`${exitosos} producto${exitosos > 1 ? "s" : ""} registrado${exitosos > 1 ? "s" : ""} correctamente`);
-                router.push("/dashboard/inventario/productos");
+                toast.warning(`${creados.length} producto(s) creados, ${fallidos} no se pudieron registrar`);
+            }
+
+            if (creados.length > 0) {
+                setExitosos(creados.length)
+                setIdsCreados(ids)
+                setMostrarEtiquetas(true)
             }
         } catch {
             toast.error("Error al confirmar el lote");
@@ -114,21 +123,36 @@ export default function LotePage() {
         }
     };
 
+    const irAlInventario = () => {
+        router.push("/dashboard/inventario/productos");
+    }
+
     return (
-        <PageCreateProducto
-            pasoActual={pasoActual}
-            setPasoActual={setPasoActual}
-            almacenes={almacenes}
-            tiendaSeleccionada={tiendaSeleccionada}
-            setTiendaSeleccionada={setTiendaSeleccionada}
-            handleConfirmar={handleConfirmar}
-            guardando={guardando}
-            setAlmacenSel={setAlmacenSel}
-            almacenSeleccionado={almacenSeleccionado}
-            setPayload={setPayload}
-            hayErrores={hayErrores}
-            loading={loading || loadingTrabajador}
-            payload={payload}
-        />
+        <>
+            <PageCreateProducto
+                pasoActual={pasoActual}
+                setPasoActual={setPasoActual}
+                almacenes={almacenes}
+                tiendaSeleccionada={tiendaSeleccionada}
+                setTiendaSeleccionada={setTiendaSeleccionada}
+                handleConfirmar={handleConfirmar}
+                guardando={guardando}
+                setAlmacenSel={setAlmacenSel}
+                almacenSeleccionado={almacenSeleccionado}
+                setPayload={setPayload}
+                hayErrores={hayErrores}
+                loading={loading || loadingTrabajador}
+                payload={payload}
+            />
+
+            {mostrarEtiquetas && (
+                <EtiquetasModal
+                    cantidadProductos={exitosos}
+                    idsCreados={idsCreados}
+                    onCerrar={irAlInventario}
+                    onIrInventario={irAlInventario}
+                />
+            )}
+        </>
     );
 }
