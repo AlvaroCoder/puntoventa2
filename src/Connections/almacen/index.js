@@ -8,7 +8,7 @@ export async function createAlmacen(data={}) {
 }
 
 export async function getAlmacenesByUser() { 
-    return fetchServer(`${BASE}`)
+    return fetchServer(`${BASE}`, {}, 'spring')
 }
 
 export async function getAlmacenesByTienda(tiendaId) {

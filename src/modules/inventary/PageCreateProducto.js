@@ -7,17 +7,16 @@ import StepperProduct2 from './components/StepperProduct2/index';
 export default function PageCreateProducto({
     pasoActual,
     setPasoActual,
-    filteredAlmacenes,
+    almacenes,
+    tiendaSeleccionada,
+    setTiendaSeleccionada,
     handleConfirmar,
     loading,
     guardando,
-    busqAlmacen,
-    setBusqAlmacen,
     setAlmacenSel,
-  almacenSeleccionado,
-  almacenActual,
-  setPayload,
-  hayErrores,
+    almacenSeleccionado,
+    setPayload,
+    hayErrores,
     payload
 }) {
   return (
@@ -44,12 +43,12 @@ export default function PageCreateProducto({
 
       {pasoActual === 1 && (
         <StepperProduct1
-          busqAlmacen={busqAlmacen}
-          setBusqAlmacen={setBusqAlmacen}
+          almacenes={almacenes}
+          tiendaSeleccionada={tiendaSeleccionada}
+          setTiendaSeleccionada={setTiendaSeleccionada}
           setAlmacenSel={setAlmacenSel}
-          filteredAlmacenes={filteredAlmacenes}
-          loading={loading}
           almacenSeleccionado={almacenSeleccionado}
+          loading={loading}
         />
       )}
 
