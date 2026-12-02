@@ -2,7 +2,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
     DropdownMenu,
     DropdownMenuTrigger,
@@ -238,24 +238,34 @@ function CommandPalette({ open, onClose }) {
 }
 
 export default function TopBarNavigationDashbord() {
-    const { user } = useAuth()
-    const initials  = user?.nombre_completo?.split(' ').map(n => n[0]?.toUpperCase()).join('') || ''
-    const nivelInfo = NIVEL_LABEL[user?.nivel_permiso] ?? NIVEL_LABEL[0]
-    const [paletteOpen, setPaletteOpen] = useState(false)
+    const { user } = useAuth();
+    const initials =
+      user?.nombre_completo
+        ?.split(" ")
+        .map((n) => n[0]?.toUpperCase())
+        .join("") || "";
+    const nivelInfo = NIVEL_LABEL[user?.nivel_permiso] ?? NIVEL_LABEL[0];
+    const [paletteOpen, setPaletteOpen] = useState(false);
 
-    const openPalette  = useCallback(() => setPaletteOpen(true),  [])
-    const closePalette = useCallback(() => setPaletteOpen(false), [])
+    const openPalette = useCallback(() => setPaletteOpen(true), []);
+    const closePalette = useCallback(() => setPaletteOpen(false), []);
+    const pathname = usePathname();
+
+    const ocultar = pathname?.toLowerCase().includes("create");
 
     useEffect(() => {
-        const onKey = (e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-                e.preventDefault()
-                setPaletteOpen(p => !p)
-            }
+      if (ocultar) return; // no registrar Ctrl+K si la barra está oculta
+      const onKey = (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+          e.preventDefault();
+          setPaletteOpen((p) => !p);
         }
-        window.addEventListener('keydown', onKey)
-        return () => window.removeEventListener('keydown', onKey)
-    }, [])
+      };
+      window.addEventListener("keydown", onKey);
+      return () => window.removeEventListener("keydown", onKey);
+    }, [ocultar]);
+
+    if (ocultar) return null;
 
     return (
         <nav className="w-full h-16 z-10 bg-azulMarino sticky top-0 flex items-center justify-between px-6 shrink-0 border-b border-grisClaro shadow-sm">

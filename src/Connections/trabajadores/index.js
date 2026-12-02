@@ -1,3 +1,4 @@
+import { fetchServer } from '@/lib/fetchServer'
 import { fetchWithAuth } from '@/lib/fetchwithAuth'
 
 const BASE = '/api/trabajador'
@@ -51,5 +52,5 @@ export async function updateTrabajadorRoles(id, data = {}) {
 }
 
 export async function getMiEquipo(soloActivos = true) {
-    return fetchWithAuth(`${BASE}/mi-equipo${soloActivos ? '?activo=true' : ''}`)
+    return fetchServer(`${BASE}/mi-equipo${soloActivos ? '?activo=true' : ''}`)
 }

@@ -1,298 +1,316 @@
 'use client'
-import React, { useState } from 'react';
-import { 
-  Check, 
-  X, 
-  HelpCircle, 
-  TrendingUp, 
-  ShieldCheck, 
-  Clock, 
-  ChevronDown, 
-  ChevronUp,
-} from 'lucide-react';
+import React, { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Check, ChevronDown, ChevronUp, Play, Gift, MessageCircle } from 'lucide-react'
 
-
-const Button = ({ children, variant = "primary", className = "", fullWidth = false }) => {
-  const baseStyle = "px-6 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2 active:scale-95 shadow-md";
-  const widthStyle = fullWidth ? "w-full" : "";
-  
-  const variants = {
-    primary: "bg-[#FF821E] text-white hover:bg-[#e5700f] shadow-orange-500/20",
-    secondary: "bg-[#1F4363] text-white hover:bg-[#16324a] shadow-blue-900/20",
-    outline: "border-2 border-[#1F4363] text-[#1F4363] hover:bg-[#1F4363] hover:text-white bg-transparent",
-  };
-
-  return (
-    <button className={`${baseStyle} ${variants[variant]} ${widthStyle} ${className}`}>
-      {children}
-    </button>
-  );
-};
-
-
-const METRICS = [
-  { 
-    icon: <TrendingUp size={32} />, 
-    value: "30%", 
-    label: "Incremento en Ventas", 
-    desc: "Nuestros clientes reportan un aumento en sus ventas en los primeros 3 meses."
-  },
-  { 
-    icon: <Clock size={32} />, 
-    value: "15hrs", 
-    label: "Ahorro Semanal", 
-    desc: "Automatiza inventarios y cierres de caja para recuperar tu tiempo libre."
-  },
-  { 
-    icon: <ShieldCheck size={32} />, 
-    value: "99.9%", 
-    label: "Uptime Garantizado", 
-    desc: "Tu negocio nunca se detiene. Nuestra infraestructura es sólida y segura."
-  }
-];
-
-const FAQS = [
-  {
-    question: "¿Puedo cambiar de plan en cualquier momento?",
-    answer: "Sí, puedes mejorar tu plan (upgrade) en cualquier momento y se ajustará el cobro prorrateado. Para bajar de plan, el cambio se aplicará al finalizar tu ciclo de facturación actual."
-  },
-  {
-    question: "¿Necesito instalar algún software?",
-    answer: "No. PuntoVenta360 es una aplicación 100% en la nube. Puedes acceder desde cualquier navegador web, tablet o celular sin instalaciones complejas."
-  },
-  {
-    question: "¿Mis datos están seguros?",
-    answer: "Absolutamente. Utilizamos encriptación de grado bancario (SSL) y realizamos copias de seguridad automáticas diarias de toda tu información."
-  },
-  {
-    question: "¿Qué pasa si tengo más de una tienda?",
-    answer: "Nuestros planes 'Negocio Pro' y 'Corporativo' soportan múltiples sucursales. Puedes gestionar inventarios centralizados y ver reportes consolidados fácilmente."
-  }
-];
-
-
-export default function PreciosPage() {
-  const [isAnnual, setIsAnnual] = useState(true);
-  const [openFaq, setOpenFaq] = useState(null);
-
-  const toggleFaq = (index) => {
-    setOpenFaq(openFaq === index ? null : index);
-  };
-
-  const PLANS = [
+// ─── Data ─────────────────────────────────────────────────────────────────────
+const PLANS = [
     {
-      name: "Emprendedor",
-      desc: "Ideal para pequeños negocios que recién inician.",
-      price: isAnnual ? 49 : 59,
-      features: [
-        "1 Usuario Administrador",
-        "Hasta 500 Productos",
-        "Control de Inventario Básico",
-        "Reportes de Ventas Diarias",
-        "Soporte por Email"
-      ],
-      notIncluded: ["Facturación Electrónica", "Multi-tienda", "API Access"],
-      highlight: false,
-      btnVariant: "outline"
+        name: 'Básico', desc: 'Una tienda que recién empieza',
+        monthly: 49, annual: 41,
+        features: ['1 tienda y 1 caja', '2 usuarios', 'Boletas y facturas SUNAT', 'Stock por talla y color'],
+        highlight: false,
     },
     {
-      name: "Negocio Pro",
-      desc: "Potencia tu crecimiento con herramientas avanzadas.",
-      price: isAnnual ? 99 : 119,
-      features: [
-        "3 Usuarios",
-        "Productos Ilimitados",
-        "Gestión de Caja Chica",
-        "Alertas de Stock Bajo",
-        "Facturación Electrónica (SUNAT)",
-        "Soporte Prioritario WhatsApp"
-      ],
-      notIncluded: ["API Access"],
-      highlight: true,
-      btnVariant: "primary"
+        name: 'Negocio', desc: 'Varias tiendas y vendedores en el piso',
+        monthly: 89, annual: 74,
+        features: ['Hasta 3 tiendas', '8 usuarios', 'App del celular para vendedores', 'Créditos a clientes y reportes'],
+        highlight: true,
     },
     {
-      name: "Corporativo",
-      desc: "Gestión integral para cadenas y franquicias.",
-      price: isAnnual ? 199 : 229,
-      features: [
-        "Usuarios Ilimitados",
-        "Multi-Sede (Hasta 5 Tiendas)",
-        "Roles y Permisos Avanzados",
-        "Business Intelligence Dashboard",
-        "API para Integraciones",
-        "Gerente de Cuenta Dedicado"
-      ],
-      notIncluded: [],
-      highlight: false,
-      btnVariant: "secondary"
-    }
-  ];
+        name: 'Pro', desc: 'Cadenas con almacén central',
+        monthly: 149, annual: 124,
+        features: ['Tiendas ilimitadas', 'Usuarios ilimitados', 'Órdenes de compra y traslados', 'Soporte prioritario por WhatsApp'],
+        highlight: false,
+    },
+]
 
-  return (
-    <div className="min-h-screen bg-[#F5F5F5] font-sans text-[#333333] py-20">
-      
-      <div className="container mx-auto px-6 text-center mb-16 mt-10">
-        <h2 className="text-[#FF821E] font-bold tracking-wider uppercase text-sm mb-3">Planes Flexibles</h2>
-        <h1 className="text-4xl md:text-5xl font-extrabold text-[#1F4363] mb-6">
-          Invierte en el crecimiento <br /> de tu negocio
-        </h1>
-        <p className="text-gray-500 max-w-2xl mx-auto mb-10 text-lg">
-          Prueba gratis por 14 días. No requerimos tarjeta de crédito para empezar.
-        </p>
+const TRIAL_TIMELINE = [
+    { day: 'Día 1',      text: 'Creas tu cuenta en 3 minutos',           color: '#1EB3B2' },
+    { day: 'Día 1 a 30', text: 'Vendes con todo el Plan Negocio',         color: '#1EB3B2' },
+    { day: 'Día 25',     text: 'Te recordamos por WhatsApp',              color: '#1EB3B2' },
+    { day: 'Día 30',     text: 'Eliges plan o tu cuenta pasa a solo lectura', color: '#1F2F57' },
+]
 
-        <div className="flex items-center justify-center gap-4">
-          <span className={`text-sm font-bold ${!isAnnual ? 'text-[#1F4363]' : 'text-gray-400'}`}>Mensual</span>
-          <button 
-            onClick={() => setIsAnnual(!isAnnual)}
-            className="relative w-16 h-8 bg-[#1F4363] rounded-full p-1 transition-colors focus:outline-none focus:ring-2 focus:ring-[#FF821E] focus:ring-offset-2"
-          >
-            <div 
-              className={`w-6 h-6 bg-white rounded-full shadow-md transform transition-transform duration-300 ${isAnnual ? 'translate-x-8' : 'translate-x-0'}`}
-            ></div>
-          </button>
-          <span className={`text-sm font-bold ${isAnnual ? 'text-[#1F4363]' : 'text-gray-400'}`}>
-            Anual <span className="text-[#FF821E] text-xs ml-1">(-20%)</span>
-          </span>
-        </div>
-      </div>
+// ─── Comparison table data ───────────────────────────────────────────────────
+const TABLE_SECTIONS = [
+    {
+        title: 'VENTAS',
+        rows: [
+            { label: 'Punto de venta con escáner',           basico: true,         negocio: true,         pro: true },
+            { label: 'Boletas y facturas SUNAT',             basico: 'Ilimitadas', negocio: 'Ilimitadas', pro: 'Ilimitadas' },
+            { label: 'Cobro con Yape, Plin, tarjeta y mixto',basico: true,         negocio: true,         pro: true },
+            { label: 'App del celular para vendedores',       basico: false,        negocio: true,         pro: true },
+            { label: 'Créditos a clientes (fiar)',            basico: false,        negocio: true,         pro: true },
+        ],
+    },
+    {
+        title: 'INVENTARIO',
+        rows: [
+            { label: 'Stock por talla y color',          basico: true,  negocio: true,  pro: true },
+            { label: 'Importar productos desde Excel',   basico: true,  negocio: true,  pro: true },
+            { label: 'Órdenes de compra y recepción',    basico: false, negocio: false, pro: true },
+            { label: 'Traslados entre tiendas',          basico: false, negocio: false, pro: true },
+        ],
+    },
+    {
+        title: 'TU NEGOCIO',
+        rows: [
+            { label: 'Tiendas',       basico: '1',       negocio: 'Hasta 3',     pro: 'Ilimitadas' },
+            { label: 'Cajas',         basico: '1',       negocio: 'Hasta 6',     pro: 'Ilimitadas' },
+            { label: 'Usuarios',      basico: '2',       negocio: '8',           pro: 'Ilimitados' },
+            { label: 'Roles y permisos', basico: 'Básicos', negocio: 'Personalizados', pro: 'Personalizados' },
+        ],
+    },
+    {
+        title: 'AYUDA',
+        rows: [
+            { label: 'Ayuda por WhatsApp',          basico: 'Horario de oficina', negocio: 'Horario de oficina', pro: 'Prioritaria' },
+            { label: 'Configuración inicial asistida', basico: false,              negocio: true,                  pro: true },
+        ],
+    },
+]
 
-      <div className="container mx-auto px-6 mb-24">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center max-w-6xl mx-auto">
-          {PLANS.map((plan, idx) => (
-            <div 
-              key={idx}
-              className={`
-                relative bg-white rounded-2xl p-8 border transition-all duration-300
-                ${plan.highlight 
-                  ? 'border-[#FF821E] shadow-2xl shadow-orange-500/10 scale-105 z-10' 
-                  : 'border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1'
+const FAQS_PRECIOS = [
+    { q: '¿Cómo puedo pagar?',        a: 'Con tarjeta de crédito o débito (cobro automático), Yape o Plin, o transferencia bancaria.' },
+    { q: '¿Me dan factura?',           a: 'Sí, enviamos la factura electrónica a tu correo cada mes con tu RUC.' },
+    { q: '¿Puedo cambiar de plan?',    a: 'Sí, puedes subir de plan en cualquier momento. El cargo se prorratea. Para bajar de plan, el cambio aplica al siguiente ciclo.' },
+    { q: '¿Hay contrato o permanencia?', a: 'No. Puedes cancelar cuando quieras, sin penalidad. El acceso se mantiene hasta el fin del período pagado.' },
+]
+
+// ─── Cell renderer ────────────────────────────────────────────────────────────
+function Cell({ value, highlighted }) {
+    const bg = highlighted ? 'rgba(31,67,99,0.04)' : 'transparent'
+    if (value === true)  return <td className="text-center py-3 px-4" style={{ background: bg }}><Check size={15} style={{ color: '#1EB3B2', margin: '0 auto' }} /></td>
+    if (value === false) return <td className="text-center py-3 px-4 text-sm font-medium" style={{ color: 'rgba(31,47,87,0.2)', background: bg }}>—</td>
+    return <td className="text-center py-3 px-4 text-xs font-semibold" style={{ color: highlighted ? '#1F2F57' : 'rgba(31,47,87,0.6)', background: bg }}>{value}</td>
+}
+
+// ─── FAQ Item ─────────────────────────────────────────────────────────────────
+function FaqItem({ q, a, open, onToggle }) {
+    return (
+        <div style={{ borderBottom: '1px solid rgba(31,47,87,0.07)' }}>
+            <button onClick={onToggle} className="w-full flex items-center justify-between py-5 text-left gap-4">
+                <span className="text-sm font-semibold" style={{ color: '#1F2F57' }}>{q}</span>
+                {open
+                    ? <ChevronUp size={16} style={{ color: '#1EB3B2', shrink: 0 }} />
+                    : <ChevronDown size={16} style={{ color: 'rgba(31,47,87,0.35)', shrink: 0 }} />
                 }
-              `}
-            >
-              {plan.highlight && (
-                <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                  <span className="bg-[#FF821E] text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide shadow-md">
-                    Más Popular
-                  </span>
+            </button>
+            {open && (
+                <div className="pb-5">
+                    <p className="text-sm leading-relaxed" style={{ color: 'rgba(31,47,87,0.6)' }}>{a}</p>
                 </div>
-              )}
+            )}
+        </div>
+    )
+}
 
-              <div className="text-center mb-6">
-                <h3 className="text-xl font-bold text-[#1F4363] mb-2">{plan.name}</h3>
-                <p className="text-gray-500 text-sm h-10">{plan.desc}</p>
-              </div>
+// ─── MAIN PAGE ────────────────────────────────────────────────────────────────
+export default function PreciosPage() {
+    const router      = useRouter()
+    const [annual,   setAnnual]  = useState(false)
+    const [openFaq,  setOpenFaq] = useState(0)   // first FAQ open by default
 
-              <div className="text-center mb-8">
-                <div className="flex items-end justify-center gap-1">
-                  <span className="text-gray-400 font-bold text-lg mb-4">S/</span>
-                  <span className="text-5xl font-extrabold text-[#333333]">{plan.price}</span>
-                  <span className="text-gray-400 mb-4">/mes</span>
+    return (
+        <div className="min-h-screen font-sans" style={{ background: '#F4F7FB' }}>
+            {/* ═══════════════ HEADER ═══════════════ */}
+            <section className="pt-24 pb-16 px-6 text-center bg-white" style={{ borderBottom: '1px solid rgba(31,47,87,0.07)' }}>
+                <span className="text-xs font-bold uppercase tracking-widest" style={{ color: '#1EB3B2' }}>Precios</span>
+                <h1 className="text-4xl md:text-5xl font-extrabold mt-2 mb-4" style={{ color: '#1F2F57' }}>
+                    Elige el plan para tu tienda
+                </h1>
+                <p className="text-sm mb-8" style={{ color: 'rgba(31,47,87,0.5)' }}>
+                    Todos los planes empiezan con <strong style={{ color: '#1F2F57' }}>30 días gratis, sin tarjeta</strong>. Precios en soles, IGV incluido.
+                </p>
+
+                {/* Toggle */}
+                <div className="inline-flex items-center rounded-full p-1 mb-12" style={{ background: 'rgba(31,47,87,0.07)' }}>
+                    <button
+                        onClick={() => setAnnual(false)}
+                        className="px-5 py-2 rounded-full text-sm font-bold transition-all"
+                        style={{ background: !annual ? '#1F2F57' : 'transparent', color: !annual ? '#fff' : 'rgba(31,47,87,0.5)' }}
+                    >
+                        Mensual
+                    </button>
+                    <button
+                        onClick={() => setAnnual(true)}
+                        className="px-5 py-2 rounded-full text-sm font-bold transition-all"
+                        style={{ background: annual ? '#1F2F57' : 'transparent', color: annual ? '#fff' : 'rgba(31,47,87,0.5)' }}
+                    >
+                        Anual · 2 meses gratis
+                    </button>
                 </div>
-                {isAnnual && (
-                  <p className="text-xs text-[#198E7B] font-bold mt-2">Facturado anualmente S/ {plan.price * 12}</p>
-                )}
-              </div>
 
-              <Button variant={plan.btnVariant} fullWidth>
-                Elegir Plan
-              </Button>
+                {/* Plan cards */}
+                <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {PLANS.map((plan, i) => {
+                        const price = annual ? plan.annual : plan.monthly
+                        return (
+                            <div
+                                key={i}
+                                className="bg-white rounded-2xl p-6 text-left relative"
+                                style={{
+                                    border:     plan.highlight ? '2px solid #1F2F57' : '1px solid rgba(31,47,87,0.1)',
+                                    boxShadow:  plan.highlight ? '0 8px 32px rgba(31,47,87,0.1)' : 'none',
+                                }}
+                            >
+                                {plan.highlight && (
+                                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                                        <span className="bg-[#1F2F57] text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wide">Más elegido</span>
+                                    </div>
+                                )}
+                                <h3 className="text-base font-bold mb-1" style={{ color: '#1F2F57' }}>{plan.name}</h3>
+                                <p className="text-xs mb-5" style={{ color: 'rgba(31,47,87,0.45)' }}>{plan.desc}</p>
+                                <div className="flex items-end gap-1 mb-0.5">
+                                    <span className="text-sm font-bold" style={{ color: 'rgba(31,47,87,0.4)' }}>S/</span>
+                                    <span className="text-5xl font-black leading-none" style={{ color: '#1F2F57' }}>{price}</span>
+                                    <span className="text-sm mb-1" style={{ color: 'rgba(31,47,87,0.4)' }}>/mes</span>
+                                </div>
+                                <p className="text-[10px] mb-5" style={{ color: 'rgba(31,47,87,0.4)' }}>
+                                    {annual ? 'Facturado anualmente · IGV incluido' : 'Facturado cada mes · IGV incluido'}
+                                </p>
+                                <button
+                                    onClick={() => router.push('/signup')}
+                                    className="w-full py-2.5 rounded-xl text-sm font-bold text-white mb-5 transition-opacity hover:opacity-90"
+                                    style={{ background: '#1EB3B2' }}
+                                >
+                                    Probar 30 días gratis
+                                </button>
+                                <ul className="flex flex-col gap-2.5">
+                                    {plan.features.map((f, fi) => (
+                                        <li key={fi} className="flex items-start gap-2 text-xs" style={{ color: 'rgba(31,47,87,0.65)' }}>
+                                            <Check size={13} style={{ color: '#1EB3B2', marginTop: 1, flexShrink: 0 }} /> {f}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )
+                    })}
+                </div>
+            </section>
 
-              <div className="mt-8 space-y-4">
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Incluye:</p>
-                {plan.features.map((feature, fIdx) => (
-                  <div key={fIdx} className="flex items-start gap-3 text-sm text-gray-600">
-                    <Check size={18} className="text-[#198E7B] flex-shrink-0 mt-0.5" />
-                    <span>{feature}</span>
-                  </div>
-                ))}
-                
-                {plan.notIncluded.length > 0 && (
-                   <div className="pt-4 space-y-4 opacity-50">
-                      {plan.notIncluded.map((feature, fIdx) => (
-                        <div key={fIdx} className="flex items-start gap-3 text-sm text-gray-400">
-                          <X size={18} className="flex-shrink-0 mt-0.5" />
-                          <span>{feature}</span>
+            {/* ═══════════════ TRIAL EXPLANATION ═══════════════ */}
+            <section className="py-12 px-6">
+                <div className="max-w-4xl mx-auto">
+                    <div
+                        className="bg-white rounded-2xl p-7 flex flex-col md:flex-row gap-8"
+                        style={{ border: '1.5px solid rgba(30,179,178,0.2)' }}
+                    >
+                        <div className="flex gap-4 md:w-64 shrink-0">
+                            <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'rgba(255,130,30,0.1)', color: '#1EB3B2' }}>
+                                <Gift size={18} />
+                            </div>
+                            <div>
+                                <h3 className="text-base font-bold" style={{ color: '#1F2F57' }}>Así funciona la prueba gratis</h3>
+                                <p className="text-xs mt-1 leading-relaxed" style={{ color: 'rgba(31,47,87,0.5)' }}>
+                                    Usas el Plan Negocio completo. No te cobramos nada sin tu permiso.
+                                </p>
+                            </div>
                         </div>
-                      ))}
-                   </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <section className="bg-white py-20 border-y border-gray-100">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-[#1F4363]">¿Por qué vale la pena?</h2>
-            <p className="text-gray-500 mt-2">No es un gasto, es la mejor inversión para tu tienda.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-5xl mx-auto">
-            {METRICS.map((metric, idx) => (
-              <div key={idx} className="flex flex-col items-center text-center p-6 rounded-2xl bg-[#F5F5F5] border border-transparent hover:border-[#198E7B]/30 transition-colors">
-                <div className="w-16 h-16 bg-[#1F4363] rounded-2xl flex items-center justify-center text-[#FF821E] mb-6 shadow-lg shadow-blue-900/10">
-                  {metric.icon}
+                        <div className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-5">
+                            {TRIAL_TIMELINE.map(({ day, text, color }) => (
+                                <div key={day}>
+                                    <span className="text-xs font-bold" style={{ color }}>{day}</span>
+                                    <p className="text-xs mt-1 leading-relaxed" style={{ color: 'rgba(31,47,87,0.6)' }}>{text}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </div>
-                <h3 className="text-4xl font-extrabold text-[#333333] mb-2">{metric.value}</h3>
-                <h4 className="text-lg font-bold text-[#198E7B] mb-3">{metric.label}</h4>
-                <p className="text-gray-500 text-sm leading-relaxed">
-                  {metric.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            </section>
 
-      <section className="container mx-auto px-6 py-20 max-w-3xl">
-        <div className="text-center mb-12">
-           <div className="inline-flex items-center justify-center p-3 bg-orange-100 text-[#FF821E] rounded-full mb-4">
-             <HelpCircle size={24} />
-           </div>
-           <h2 className="text-3xl font-bold text-[#1F4363]">Preguntas Frecuentes</h2>
-        </div>
+            {/* ═══════════════ COMPARISON TABLE ═══════════════ */}
+            <section className="py-12 px-6">
+                <div className="max-w-4xl mx-auto">
+                    <h2 className="text-2xl font-extrabold mb-8" style={{ color: '#1F2F57' }}>Compara los planes</h2>
 
-        <div className="space-y-4">
-          {FAQS.map((faq, idx) => (
-            <div 
-              key={idx} 
-              className="bg-white border border-gray-200 rounded-xl overflow-hidden transition-all hover:border-[#1F4363]/30"
+                    <div className="bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid rgba(31,47,87,0.09)' }}>
+                        <table className="w-full">
+                            <thead>
+                                <tr style={{ borderBottom: '1px solid rgba(31,47,87,0.08)' }}>
+                                    <th className="text-left px-5 py-4 text-sm font-bold" style={{ color: '#1F2F57', width: '40%' }}>Función</th>
+                                    {PLANS.map((plan, i) => (
+                                        <th key={i} className="text-center px-4 py-4" style={{ background: plan.highlight ? 'rgba(31,67,99,0.04)' : 'transparent' }}>
+                                            <p className="text-sm font-bold" style={{ color: '#1F2F57' }}>{plan.name}</p>
+                                            <p className="text-xs" style={{ color: 'rgba(31,47,87,0.4)' }}>S/ {plan.monthly} / mes</p>
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {TABLE_SECTIONS.map((section) => (
+                                    <React.Fragment key={section.title}>
+                                        <tr style={{ background: 'rgba(31,47,87,0.03)' }}>
+                                            <td colSpan={4} className="px-5 py-2 text-[11px] font-bold uppercase tracking-widest" style={{ color: 'rgba(31,47,87,0.4)' }}>
+                                                {section.title}
+                                            </td>
+                                        </tr>
+                                        {section.rows.map((row, ri) => (
+                                            <tr key={ri} style={{ borderTop: '1px solid rgba(31,47,87,0.05)' }}>
+                                                <td className="px-5 py-3 text-sm" style={{ color: 'rgba(31,47,87,0.7)' }}>{row.label}</td>
+                                                <Cell value={row.basico}   highlighted={false} />
+                                                <Cell value={row.negocio}  highlighted={true} />
+                                                <Cell value={row.pro}      highlighted={false} />
+                                            </tr>
+                                        ))}
+                                    </React.Fragment>
+                                ))}
+                            </tbody>
+                        </table>
+                        <div className="px-5 py-3" style={{ borderTop: '1px solid rgba(31,47,87,0.07)' }}>
+                            <p className="text-[10px]" style={{ color: 'rgba(31,47,87,0.4)' }}>
+                                Precios de ejemplo para el boceto. Comprobantes SUNAT ilimitados sujetos al costo de tu proveedor (Nubefact).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ═══════════════ FAQ PAGOS ═══════════════ */}
+            <section className="py-16 px-6">
+                <div className="max-w-4xl mx-auto flex flex-col md:flex-row gap-16">
+                    <div className="md:w-56 shrink-0">
+                        <span className="text-xs font-bold uppercase tracking-widest" style={{ color: '#1EB3B2' }}>Pagos</span>
+                        <h2 className="text-2xl font-extrabold mt-2" style={{ color: '#1F2F57' }}>Preguntas sobre pagos</h2>
+                    </div>
+                    <div className="flex-1">
+                        {FAQS_PRECIOS.map((faq, i) => (
+                            <FaqItem key={i} q={faq.q} a={faq.a} open={openFaq === i} onToggle={() => setOpenFaq(openFaq === i ? null : i)} />
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ═══════════════ CTA BAR ═══════════════ */}
+            <section className="py-16 px-6" style={{ background: '#1F2F57' }}>
+                <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+                    <h2 className="text-2xl md:text-3xl font-extrabold text-white leading-tight">
+                        ¿Aún no estás seguro?<br />Mira el video de 2 minutos.
+                    </h2>
+                    <div className="flex items-center gap-3 shrink-0">
+                        <button className="flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white transition-colors" style={{ border: '1.5px solid rgba(255,255,255,0.3)' }}>
+                            <Play size={14} style={{ color: '#fff' }} /> Ver video
+                        </button>
+                        <button
+                            onClick={() => router.push('/signup')}
+                            className="flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white transition-opacity hover:opacity-90"
+                            style={{ background: '#1EB3B2' }}
+                        >
+                            Empezar 30 días gratis
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            {/* WhatsApp float */}
+            <a
+                href="#"
+                className="fixed bottom-6 right-6 w-12 h-12 rounded-full flex items-center justify-center shadow-lg z-40 transition-opacity hover:opacity-90"
+                style={{ background: '#25D366' }}
             >
-              <button 
-                onClick={() => toggleFaq(idx)}
-                className="w-full flex items-center justify-between p-6 text-left focus:outline-none"
-              >
-                <span className="font-bold text-[#333333] text-lg">{faq.question}</span>
-                {openFaq === idx ? (
-                  <ChevronUp className="text-[#FF821E]" />
-                ) : (
-                  <ChevronDown className="text-gray-400" />
-                )}
-              </button>
-              
-              <div 
-                className={`
-                  overflow-hidden transition-all duration-300 ease-in-out
-                  ${openFaq === idx ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}
-                `}
-              >
-                <p className="p-6 pt-0 text-gray-500 leading-relaxed">
-                  {faq.answer}
-                </p>
-              </div>
-            </div>
-          ))}
+                <MessageCircle size={22} color="white" />
+            </a>
         </div>
-        
-        <div className="text-center mt-12">
-           <p className="text-gray-500">¿Tienes más preguntas?</p>
-           <a href="#" className="text-[#FF821E] font-bold hover:underline">Contacta a nuestro equipo de ventas</a>
-        </div>
-      </section>
-
-    </div>
-  );
-};
+    )
+}
