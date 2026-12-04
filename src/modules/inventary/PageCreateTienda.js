@@ -175,7 +175,6 @@ function ResponsableField({ value, onChange, trabajadores }) {
     )
 }
 
-// ─── MAIN ─────────────────────────────────────────────────────────────────────
 export default function PageCreateTienda({
     loading,
     form,
@@ -197,9 +196,7 @@ export default function PageCreateTienda({
             {/* Top bar */}
             <div className="bg-white px-8 py-4" style={{ borderBottom: '0.5px solid rgba(31,47,87,0.1)' }}>
                 <div className="flex items-center justify-between gap-4">
-                    <nav className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(31,47,87,0.45)' }}>
-                        <ButtonLinkSimple href="/dashboard/inventario">Inventario</ButtonLinkSimple>
-                        <ChevronRight size={12} />
+                    <nav className="flex items-center gap-1.5 text-lg" style={{ color: 'rgba(31,47,87,0.45)' }}>
                         <ButtonLinkSimple href="/dashboard/inventario/tienda">Tiendas</ButtonLinkSimple>
                         <ChevronRight size={12} />
                         <span className="font-semibold" style={{ color: '#1F2F57' }}>
@@ -235,7 +232,6 @@ export default function PageCreateTienda({
                 <div className="bg-white rounded-xl" style={{ border: '0.5px solid rgba(31,47,87,0.12)' }}>
                     <div className="px-8 py-7 flex flex-col gap-7">
 
-                        {/* Nombre grande */}
                         <div>
                             <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'rgba(31,47,87,0.4)' }}>
                                 Tienda

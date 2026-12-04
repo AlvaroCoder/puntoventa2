@@ -40,7 +40,7 @@ export default function Field({
         </span>
       </label>
 
-      <div className="min-w-0">
+      <div className="min-w-0 w-full">
         {child}
         {error ? (
           <p className="mt-1.5 text-xs font-semibold text-[#C0392B]">{error}</p>

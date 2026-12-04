@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   Calendar,
   Plus,
@@ -11,7 +12,6 @@ import {
   Tag,
   BarChart3,
   Layers3,
-  ChevronDown,
   ShoppingBag,
 } from "lucide-react";
 
@@ -31,12 +31,16 @@ import FieldLegend from "../FieldLegend";
 import Title2 from "@/shared/components/Title2";
 import CustomSelect from "@/shared/components/Selectables/CustomSelect";
 
+const NAVY = "#1F2F57";
+const BLUE = "#3960A9";
+
 export default function StepperProduct2({
   almacenSeleccionado,
   handlePayload,
   onConfirmar,
 }) {
   const [imagen, setImagen] = useState(null);
+  const pathname = usePathname();
 
   const {
     reference,
@@ -55,12 +59,9 @@ export default function StepperProduct2({
     submit,
     confirmar,
     regenerarCodigo,
-  } = useStepper2({
-    almacenSeleccionado,
-    handlePayload,
-  });
-  const ordinal = productos.length + 1;
+  } = useStepper2({ almacenSeleccionado, handlePayload });
 
+  const ordinal = productos.length + 1;
   const fechaRegistro = new Date().toLocaleDateString("es-PE", {
     day: "2-digit",
     month: "short",
@@ -68,115 +69,69 @@ export default function StepperProduct2({
   });
 
   return (
-    <section
-      className="
-      mx-auto w-full max-w-[1600px]
-      px-4 py-5
-      sm:px-6 sm:py-6
-      xl:px-8
-    "
-    >
-      <div className="mb-6">
-        <div
-          className="
-          flex flex-wrap items-center
-          justify-between gap-3
-        "
-        >
-          <div>
-            <div
-              className="
-              mb-1 flex items-center gap-2
-              text-[11px] font-semibold
-              text-[#3960A9]
-            "
-            >
-              <ShoppingBag size={13} />
-              GESTIÓN DE INVENTARIO
-            </div>
-
-            <Title2>Registro de productos</Title2>
-
-            <p
-              className="
-              mt-1 text-[12px]
-              leading-relaxed
-              text-[#1F2F57]/50
-            "
-            >
-              Completa la información y agrega los productos a tu lote de
-              registro.
-            </p>
-          </div>
-
+    <section className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 sm:py-6 xl:px-8">
+      {/* ── Header ─────────────────────────────────────────────────── */}
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
           <div
-            className="
-            flex items-center gap-2
-            rounded-[10px]
-            border border-[#3960A9]/[0.12]
-            bg-[#3960A9]/[0.05]
-            px-3.5 py-2.5
-          "
+            className="mb-1 flex items-center gap-2 text-[11px] font-semibold"
+            style={{ color: BLUE }}
           >
-            <Package size={17} strokeWidth={1.8} className="text-[#3960A9]" />
+            <ShoppingBag size={13} />
+            GESTIÓN DE INVENTARIO
+          </div>
+          <Title2>Registro de productos</Title2>
+          <p
+            className="mt-1 text-[12px] leading-relaxed"
+            style={{ color: `${NAVY}80` }}
+          >
+            Completa la información y agrega los productos a tu lote de
+            registro.
+          </p>
+        </div>
 
-            <div className="flex flex-col">
-              <span
-                className="
-                text-[10px] font-medium
-                text-[#1F2F57]/50
-              "
-              >
-                Productos en lote
-              </span>
-
-              <span
-                className="
-                text-[15px] font-extrabold
-                leading-tight text-[#3960A9]
-              "
-              >
-                {productos.length}
-              </span>
-            </div>
+        <div
+          className="flex items-center gap-2 rounded-[10px] border px-3.5 py-2.5"
+          style={{ borderColor: `${BLUE}1F`, background: `${BLUE}0D` }}
+        >
+          <Package size={17} strokeWidth={1.8} style={{ color: BLUE }} />
+          <div className="flex flex-col">
+            <span
+              className="text-[10px] font-medium"
+              style={{ color: `${NAVY}80` }}
+            >
+              Productos en lote
+            </span>
+            <span
+              className="text-[15px] font-extrabold leading-tight"
+              style={{ color: BLUE }}
+            >
+              {productos.length}
+            </span>
           </div>
         </div>
       </div>
 
+      {/* ── Info bar: Almacén / Fecha / Referencia ─────────────────── */}
       <div
-        className="
-        mb-5 
-         border-[#1F2F57]/[0.09]
-        bg-white
-        px-4 py-2
-        shadow-[0_2px_10px_rgba(31,47,87,0.035)]
-        sm:px-5
-        rounded-lg
-
-      "
+        className="mb-5 rounded-xl border bg-white px-5 py-4 shadow-sm"
+        style={{ borderColor: `${NAVY}17` }}
       >
-        <div
-          className="
-          flex flex-row items-center justify-between gap-4 
-        "
-        >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-0">
+          {/* Almacén */}
           <div className="flex-1 min-w-0">
             <Info
               icon={<Warehouse />}
               label="Almacén"
-              value={almacenSeleccionado?.nombre ?? "-"}
+              value={almacenSeleccionado?.nombre ?? "—"}
               sub={almacenSeleccionado?.codigo}
             />
           </div>
 
+          {/* Fecha */}
           <div
-            className="
-            flex-1
-            min-w-0
-            sm:border-l
-            sm:border-[#1F2F57]/[0.08]
-            sm:pl-5
-          "
+            className="flex-1 min-w-0 sm:border-l sm:pl-5"
+            style={{ borderColor: `${NAVY}14` }}
           >
             <Info
               icon={<Calendar />}
@@ -185,88 +140,83 @@ export default function StepperProduct2({
             />
           </div>
 
+          {/* Referencia del lote */}
           <div
-            className="
-            flex-1
-            min-w-0
-            sm:col-span-2
-            xl:col-span-1
-            xl:border-l
-            xl:border-[#1F2F57]/[0.08]
-            xl:pl-5
-          "
+            className="flex-1 min-w-0 sm:border-l sm:pl-5"
+            style={{ borderColor: `${NAVY}14` }}
           >
-            <Info label="Referencia del lote" />
-            <IconInput
-              icon={FileText}
-              value={reference}
-              placeholder="LOTE 2026-001"
-              onChange={(e) => setReference(e.target.value)}
-              onBlur={() => {
-                if (!reference.trim()) {
-                  setReference("LOTE-20260922-001");
-                }
-              }}
-            />
+            <p
+              className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest"
+              style={{ color: `${NAVY}73` }}
+            >
+              Referencia del lote
+            </p>
+            {/* Input sin ícono solapado — usamos wrapper propio */}
+            <div className="relative">
+              <FileText
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                style={{ color: `${BLUE}99` }}
+              />
+              <input
+                value={reference}
+                placeholder="LOTE 2026-001"
+                onChange={(e) => setReference(e.target.value)}
+                onBlur={() => {
+                  if (!reference.trim()) setReference("LOTE-20260922-001");
+                }}
+                className="h-10 w-full rounded-lg border pl-8 pr-3 text-sm outline-none transition-shadow focus:shadow-sm"
+                style={{
+                  borderColor: `${NAVY}33`,
+                  color: NAVY,
+                  background: "#fff",
+                }}
+              />
+            </div>
           </div>
         </div>
       </div>
 
+      {/* ── Main grid: form + aside panel ──────────────────────────── */}
       <div
         className="grid w-full items-start gap-5"
         style={{ gridTemplateColumns: "minmax(0,1fr) 360px" }}
       >
+        {/* ── Formulario ── */}
         <div className="min-w-0">
           <div
-            className="
-            overflow-hidden rounded-md
-            border border-[#1F2F57]/[0.09]
-            bg-white
-            shadow-[0_2px_12px_rgba(31,47,87,0.04)]
-          "
+            className="overflow-hidden rounded-xl border bg-white shadow-sm"
+            style={{ borderColor: `${NAVY}17` }}
           >
+            {/* Card header */}
             <div
-              className="
-              flex flex-wrap items-center
-              justify-between gap-3
-              border-b border-[#1F2F57]/[0.07]
-              bg-[#FAFBFD]
-              px-5 py-4
-              sm:px-6
-            "
+              className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 sm:px-6"
+              style={{ borderColor: `${NAVY}12`, background: "#F8FAFC" }}
             >
               <div className="flex items-center gap-3">
                 <div
-                  className="
-                  flex h-10 w-10 shrink-0
-                  items-center justify-center
-                  rounded-[11px]
-                  border border-[#3960A9]/[0.08]
-                  bg-[#3960A9]/[0.08]
-                "
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] border"
+                  style={{
+                    borderColor: `${BLUE}14`,
+                    background: `${BLUE}14`,
+                  }}
                 >
                   <Package
                     size={19}
                     strokeWidth={1.8}
-                    className="text-[#3960A9]"
+                    style={{ color: BLUE }}
                   />
                 </div>
-
                 <div>
                   <h2
-                    className="
-                    text-[15px] font-extrabold
-                    text-[#1F2F57]
-                  "
+                    className="text-[15px] font-extrabold"
+                    style={{ color: NAVY }}
                   >
                     Nuevo producto
                   </h2>
-
                   <p
-                    className="
-                    mt-0.5 text-[11px]
-                    text-[#1F2F57]/45
-                  "
+                    className="mt-0.5 text-[11px]"
+                    style={{ color: `${NAVY}73` }}
                   >
                     Producto N.º {ordinal} del lote
                   </p>
@@ -275,30 +225,29 @@ export default function StepperProduct2({
 
               {productos.length > 0 && (
                 <span
-                  className="
-                  rounded-full
-                  border border-[#3960A9]/[0.10]
-                  bg-[#3960A9]/[0.06]
-                  px-3 py-1.5
-                  text-[11px] font-bold
-                  text-[#3960A9]
-                "
+                  className="rounded-full border px-3 py-1.5 text-[11px] font-bold"
+                  style={{
+                    borderColor: `${BLUE}1A`,
+                    background: `${BLUE}0F`,
+                    color: BLUE,
+                  }}
                 >
                   {productos.length} agregados
                 </span>
               )}
             </div>
 
+            {/* Form body */}
             <div className="space-y-7 px-5 py-6 sm:px-6">
+              {/* ── Información básica ── */}
               <fieldset className="min-w-0">
                 <FieldLegend
                   icon={<Tag />}
                   label="Información básica"
                   description="Datos principales del producto"
                 />
-
                 <div className="space-y-4">
-                  <Field label={"Imagen del producto"}>
+                  <Field label="Imagen del producto">
                     <ImageUpload
                       value={imagen}
                       onChange={(v) => {
@@ -317,38 +266,25 @@ export default function StepperProduct2({
                     />
                   </Field>
 
-                  <div
-                    className="
-                    grid grid-cols-1 gap-3
-                    sm:grid-cols-[minmax(0,1fr)_130px]
-                  "
-                  >
-                    <Field label="Código *">
-                      <IconInput
-                        value={form.codigo}
-                        onChange={(e) => change("codigo", e.target.value)}
-                      />
-                    </Field>
-
+                  <div className="flex items-end gap-3">
+                    <div className="flex-1 min-w-0">
+                      <Field label="Código *">
+                        <IconInput
+                          value={form.codigo}
+                          onChange={(e) => change("codigo", e.target.value)}
+                        />
+                      </Field>
+                    </div>
                     <button
                       type="button"
                       onClick={() => regenerarCodigo()}
-                      className="
-                        flex h-[42px] items-center
-                        justify-center gap-2
-                        py-2
-                        self-end rounded-[10px]
-                        border border-[#3960A9]/25
-                        bg-[#3960A9]/[0.04]
-                        px-3 text-[12px]
-                        font-semibold text-[#3960A9]
-                        transition-all duration-200
-                        hover:border-[#3960A9]/50
-                        hover:bg-[#3960A9]/[0.09]
-                        focus-visible:outline-none
-                        focus-visible:ring-[3px]
-                        focus-visible:ring-[#3960A9]/15
-                      "
+                      className="flex h-11 rounded-lg shrink-0 items-center justify-center gap-2 border px-4 text-[12px] font-semibold transition-all duration-200 hover:opacity-80"
+                      style={{
+                        borderColor: `${BLUE}40`,
+                        background: `${BLUE}0A`,
+                        color: BLUE,
+                        minWidth: 120,
+                      }}
                     >
                       <RefreshCcw size={14} strokeWidth={1.8} />
                       Regenerar
@@ -361,26 +297,23 @@ export default function StepperProduct2({
                         value={form?.categoria}
                         onChange={(v) => set("categoria", v)}
                         options={categorias}
+                        createLabel="Crear categoría"
+                        createHref={`/dashboard/inventario/categoria/create?returnTo=${encodeURIComponent(pathname)}`}
                       />
                     </SwitcherLoader>
                   </Field>
                 </div>
               </fieldset>
 
-              <fieldset className="min-w-0 mt-5">
+              {/* ── Stock y precio ── */}
+              <fieldset className="min-w-0">
                 <FieldLegend
                   icon={<BarChart3 />}
                   label="Stock y precio"
                   description="Cantidades y valores comerciales"
                 />
-
                 <div className="space-y-4">
-                  <div
-                    className="
-                    grid grid-cols-1 gap-4
-                    sm:grid-cols-2
-                  "
-                  >
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Field
                       label="Stock inicial"
                       hint={
@@ -403,23 +336,22 @@ export default function StepperProduct2({
                     </Field>
 
                     <Field label="Unidad de medida">
-                      <div className="relative">
-                        <CustomSelect
-                          value={form.unidad}
-                          onChange={(v) => change("unidad", v)}
-                          options={["Unidad", "Par", "Kg", "Litro", "Docena", "Caja"]}
-                        />
-                        
-                      </div>
+                      <CustomSelect
+                        value={form.unidad}
+                        onChange={(v) => change("unidad", v)}
+                        options={[
+                          "Unidad",
+                          "Par",
+                          "Kg",
+                          "Litro",
+                          "Docena",
+                          "Caja",
+                        ]}
+                      />
                     </Field>
                   </div>
 
-                  <div
-                    className="
-                    grid grid-cols-1 gap-4
-                    sm:grid-cols-2
-                  "
-                  >
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Field label="Precio de venta *">
                       <div
                         ref={priceRef}
@@ -430,14 +362,10 @@ export default function StepperProduct2({
                           onChange={(v) => change("precio_venta", v)}
                           warning={missingPrice}
                         />
-
                         {missingPrice && (
                           <p
-                            className="
-                            mt-2 text-[11px]
-                            font-medium leading-relaxed
-                            text-[#C78B22]
-                          "
+                            className="mt-2 text-[11px] font-medium leading-relaxed"
+                            style={{ color: "#C78B22" }}
                           >
                             El precio de venta es obligatorio cuando existe
                             stock inicial.
@@ -456,36 +384,29 @@ export default function StepperProduct2({
                 </div>
               </fieldset>
 
-              {/* TALLAS Y COLORES */}
-              <fieldset className="min-w-0 mt-5">
+              {/* ── Tallas y colores ── */}
+              <fieldset className="min-w-0">
                 <FieldLegend
                   icon={<Layers3 />}
                   label="Tallas y colores"
                   description="Configura las variantes disponibles"
                 />
-
                 <SeccionVariantes
                   key={form.codigo}
                   setVariantes={(variantes) => {
                     change("variantes", variantes);
-
                     change("tiene_variantes", variantes.length > 0);
                   }}
                 />
               </fieldset>
 
-              {/* CONFIGURACIÓN AVANZADA */}
               <ConfigAvanzada form={form} change={change} />
             </div>
 
-            {/* ACCIÓN PRINCIPAL */}
+            {/* Card footer */}
             <div
-              className="
-              border-t border-[#1F2F57]/[0.08]
-              bg-[#FAFBFD]
-              px-5 py-4
-              sm:px-6
-            "
+              className="border-t px-5 py-4 sm:px-6"
+              style={{ borderColor: `${NAVY}14`, background: "#F8FAFC" }}
             >
               <button
                 type="button"
@@ -497,40 +418,25 @@ export default function StepperProduct2({
                 title={
                   missingPrice ? "Completa el precio de venta primero" : ""
                 }
-                className="
-                  flex h-[46px] w-full
-                  items-center justify-center
-                  gap-2.5
-                  bg-azulMarino
-                  px-4
-                  py-2
-                  rounded-lg
-                  mb-2
-                  text-[13px] font-bold
-                  text-white
-                  shadow-[0_3px_8px_rgba(31,47,87,0.12)]
-                  transition-all duration-200
-                  hover:bg-[#3960A9]
-                  hover:shadow-[0_4px_12px_rgba(57,96,169,0.18)]
-                  active:scale-[0.995]
-                  focus-visible:outline-none
-                  focus-visible:ring-[3px]
-                  focus-visible:ring-[#3960A9]/20
-                  disabled:cursor-not-allowed
-                  disabled:opacity-40
-                  disabled:shadow-none
-                "
+                className="flex h-[46px] w-full items-center justify-center gap-2.5 rounded-lg px-4 py-2 text-[13px] font-bold text-white shadow-sm transition-all duration-200 active:scale-[0.995] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+                style={{
+                  background: NAVY,
+                  boxShadow: "0 3px 8px rgba(31,47,87,0.14)",
+                }}
+                onMouseEnter={(e) => {
+                  if (!e.currentTarget.disabled)
+                    e.currentTarget.style.background = BLUE;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = NAVY;
+                }}
               >
                 <Plus size={17} strokeWidth={2} />
                 Agregar al lote
               </button>
-            
               <p
-                className="
-                mt-2.5 text-center
-                text-[11px]
-                text-[#1F2F57]/40
-              "
+                className="mt-2.5 text-center text-[11px]"
+                style={{ color: `${NAVY}66` }}
               >
                 El producto se añadirá al lote actual.
               </p>
@@ -538,7 +444,7 @@ export default function StepperProduct2({
           </div>
         </div>
 
-        {/* PANEL DERECHO */}
+        {/* ── Panel lateral ── */}
         <aside className="min-w-0">
           <div className="xl:sticky xl:top-5">
             <PanelProductos

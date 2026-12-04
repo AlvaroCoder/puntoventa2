@@ -59,7 +59,7 @@ export async function deleteProducto(id) {
 }
 
 export async function createCategoriasProducto(data) {
-    return fetchServer(ENDPOINTS_PRODUCTO.createCategoria(), {method : 'POST', body : data})
+    return fetchServer(ENDPOINTS_PRODUCTO.createCategoria(), {method : 'POST', body : data}, 'spring')
 }
 
 export async function getCategorias() {

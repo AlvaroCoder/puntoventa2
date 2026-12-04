@@ -11,7 +11,6 @@ export async function GET(request) {
         const { searchParams } = new URL(request.url);
         const soloActivos = searchParams.get('activo') !== 'false';
         const data = await getMiEquipo(soloActivos);
-        console.log("Data : ", data)
         return NextResponse.json(data);
     } catch (error) {
         return NextResponse.json({ error: true, message: error.message }, { status: 500 });

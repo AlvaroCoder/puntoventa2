@@ -26,3 +26,7 @@ export async function updateTienda(id, data = {}) {
 export async function deleteTienda(id) {
     return fetchServer(`${BASE}/${id}`, { method: 'DELETE' })
 }
+
+export async function getTiendaResumen(id) {
+    return fetchServer(`${BASE}/${id}/resumen`)
+}

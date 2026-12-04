@@ -4,11 +4,12 @@ import { Warehouse, Store, Plus } from 'lucide-react'
 import Link from 'next/link'
 import AlmacenCard from './AlmacenCard'
 
-// ─── Helper: extrae nombre de tienda sea string u objeto ────────────────────
+// ─── Helper: extrae nombre de tienda (soporta tiendaNombre flat o tienda nested) ─
 function tiendaNombre(almacen) {
-    if (!almacen?.tienda) return 'Sin tienda'
-    if (typeof almacen.tienda === 'string') return almacen.tienda
-    return almacen.tienda?.nombre ?? 'Sin tienda'
+    return almacen?.tiendaNombre
+        ?? almacen?.tienda_nombre
+        ?? (typeof almacen?.tienda === 'string' ? almacen.tienda : almacen?.tienda?.nombre)
+        ?? 'Sin tienda'
 }
 
 // ─── Tarjeta de selección de tienda ─────────────────────────────────────────
@@ -114,7 +115,6 @@ function EmptyState() {
     )
 }
 
-// ─── MAIN ────────────────────────────────────────────────────────────────────
 export default function StepperProduct1({
     almacenes,
     tiendaSeleccionada,
@@ -133,7 +133,7 @@ export default function StepperProduct1({
         }, {})
     }, [almacenes])
 
-    const tiendas = Object.keys(grupos)
+    const tiendas = Object.keys(grupos);
     const almacenesActuales = tiendaSeleccionada ? (grupos[tiendaSeleccionada] ?? []) : []
 
     if (loading) return <Skeleton />

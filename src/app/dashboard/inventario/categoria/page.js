@@ -5,7 +5,6 @@ import useInventario from '@/modules/inventary/hooks/useInventario';
 
 export default function Page() {
    const { categorias, loading } = useInventario();
-
    const [selected, setSelected] = useState(new Set());
    const [query, setQuery] = useState("");
 

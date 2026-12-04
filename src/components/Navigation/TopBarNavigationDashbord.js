@@ -251,10 +251,12 @@ export default function TopBarNavigationDashbord() {
     const closePalette = useCallback(() => setPaletteOpen(false), []);
     const pathname = usePathname();
 
-    const ocultar = pathname?.toLowerCase().includes("create");
+    const ocultar =
+      pathname?.toLowerCase().includes("create") ||
+      pathname?.toLowerCase().includes("crear");
 
     useEffect(() => {
-      if (ocultar) return; // no registrar Ctrl+K si la barra está oculta
+      if (ocultar) return; 
       const onKey = (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key === "k") {
           e.preventDefault();

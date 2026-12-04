@@ -6,10 +6,10 @@ import {
     User, Clock, TrendingUp, ShoppingBag, LockOpen, X,
 } from "lucide-react";
 import { getSesionActual, abrirCaja } from '@/Connections/caja';
-import SwitcherLoader from '../Navigation/SwitcherLoader';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/Context/AuthContext';
 import { getTrabajadoresByEmpresa } from '@/Connections/trabajadores';
+import SwitcherLoader from '@/shared/components/SwitcherLoader';
 
 const ESTADO_CONFIG = {
     ABIERTA: {

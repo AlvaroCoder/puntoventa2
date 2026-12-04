@@ -9,9 +9,9 @@ import {
   Lock,
 } from 'lucide-react'
 import CajaCard from '@/components/Cards/CajaCard'
-import SwitcherLoader from '@/shared/components/SwitcherLoader'
 import MetricCard from '@/components/Cards/MetricCard'
 import { Title } from '@/shared/components/Title'
+import SwitcherLoader from '@/shared/components/SwitcherLoader'
 
 const fmt = v =>
   new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(v ?? 0)

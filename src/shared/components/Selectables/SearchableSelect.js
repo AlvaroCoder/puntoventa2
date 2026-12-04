@@ -1,4 +1,5 @@
-import { Check, ChevronDown, Search, X } from 'lucide-react';
+import { Check, ChevronDown, Plus, Search, X } from 'lucide-react';
+import Link from 'next/link';
 import React, {useState, useEffect, useRef} from 'react'
 
 export default function SearchableSelect({
@@ -8,6 +9,9 @@ export default function SearchableSelect({
   labelKey = "nombre",
   valueKey = "id",
   placeholder = "Selecciona una opción",
+  createLabel,
+  createHref,
+  onCreateClick,
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -152,6 +156,43 @@ export default function SearchableSelect({
               })
             )}
           </div>
+
+          {/* ── Botón "Crear X" ── */}
+          {(createLabel && (createHref || onCreateClick)) && (
+            <div style={{ borderTop: "0.5px solid rgba(31,47,87,0.08)" }}>
+              {createHref ? (
+                <Link
+                  href={createHref}
+                  onClick={() => setOpen(false)}
+                  className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-xs font-semibold transition-colors hover:bg-[rgba(57,96,169,0.06)]"
+                  style={{ color: "#3960A9" }}
+                >
+                  <div
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded"
+                    style={{ background: "rgba(57,96,169,0.12)" }}
+                  >
+                    <Plus size={11} strokeWidth={2.5} style={{ color: "#3960A9" }} />
+                  </div>
+                  {createLabel}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => { setOpen(false); onCreateClick?.(); }}
+                  className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-xs font-semibold transition-colors hover:bg-[rgba(57,96,169,0.06)]"
+                  style={{ color: "#3960A9" }}
+                >
+                  <div
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded"
+                    style={{ background: "rgba(57,96,169,0.12)" }}
+                  >
+                    <Plus size={11} strokeWidth={2.5} style={{ color: "#3960A9" }} />
+                  </div>
+                  {createLabel}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

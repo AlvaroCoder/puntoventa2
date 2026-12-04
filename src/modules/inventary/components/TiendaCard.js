@@ -96,7 +96,6 @@ export default function TiendaCard({ tienda, onEdit, onDelete, onToggleEstado })
   const initials  = getInitials(tienda.nombre)
   const avatarBg  = getAvatarColor(tienda.nombre)
   const createdAt = formatDate(tienda.created_at ?? tienda.createdAt ?? tienda.fecha_apertura)
-  console.log("Tienda : ", tienda);
   const nAlmacenes     =  tienda?.indicadores.almacenes
   const nCajas         = tienda?.indicadores.cajas
   const nCajasAbiertas = tienda.cajas_abiertas  ?? tienda.cajas?.filter(c => c.abierta)?.length ?? null
@@ -132,14 +131,12 @@ export default function TiendaCard({ tienda, onEdit, onDelete, onToggleEstado })
 
       <div className="mx-5" style={{ borderTop: '1px solid rgba(31,47,87,0.07)' }} />
 
-      {/* ── Info rows ──────────────────────────────────────────── */}
       <div className="px-5 py-4 flex flex-col gap-2.5 flex-1">
         <InfoRow label="Encargado" value={tienda.responsable} />
         <InfoRow label="Dirección"  value={tienda.direccion} />
         <InfoRow label="Teléfono"   value={tienda.telefono} />
       </div>
 
-      {/* ── Stat chips ─────────────────────────────────────────── */}
       <div className="px-5 pb-4 flex gap-2">
         <StatChip
           count={nAlmacenes}
@@ -156,13 +153,12 @@ export default function TiendaCard({ tienda, onEdit, onDelete, onToggleEstado })
         />
       </div>
 
-      {/* ── Footer buttons ─────────────────────────────────────── */}
       <div
         className="px-5 py-3.5 flex items-center gap-2"
         style={{ borderTop: '1px solid rgba(31,47,87,0.07)' }}
       >
         <button
-          onClick={() => router.push(`/dashboard/tiendas/${tienda.id}`)}
+          onClick={() => router.push(`/dashboard/inventario/tienda/${tienda.id}`)}
           className="flex-1 text-sm font-semibold py-2 rounded-xl border text-center transition-colors hover:bg-blue-50"
           style={{ color: NAVY, borderColor: 'rgba(31,47,87,0.18)' }}
         >

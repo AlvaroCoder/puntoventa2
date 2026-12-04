@@ -2,10 +2,10 @@ function agregarPath(categorias) {
   const mapa = new Map(categorias.map((cat) => [cat.id, cat]));
 
   function obtenerPath(categoria) {
-    if (categoria.categoria_padre_id === null) {
+    if (categoria.categoriaPadreId === null) {
       return categoria.nombre;
     }
-    const padre = mapa.get(categoria.categoria_padre_id);
+    const padre = mapa.get(categoria.categoriaPadreId);
     return `${obtenerPath(padre)}/${categoria.nombre}`;
   }
 
@@ -20,7 +20,7 @@ export const inventarioService = {
     const response = await fetch('/api/categoria', { method: 'GET' });
     if (!response.ok) throw new Error("Error al obtener categorias");
     const raw = await response.json();
-    return agregarPath(raw?.data || []);
+    return agregarPath(raw || []);
   },
   async createCategoria(body) {
     const response = await fetch("/api/categoria", {

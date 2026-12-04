@@ -9,9 +9,10 @@ import { inventarioService } from "@/modules/inventary/service/inventario.servic
 import { useRouter } from 'next/navigation'
 
 function tiendaNombre(almacen) {
-    if (!almacen?.tienda) return 'Sin tienda'
-    if (typeof almacen.tienda === 'string') return almacen.tienda
-    return almacen.tienda?.nombre ?? 'Sin tienda'
+    return almacen?.tiendaNombre
+        ?? almacen?.tienda_nombre
+        ?? (typeof almacen?.tienda === 'string' ? almacen.tienda : almacen?.tienda?.nombre)
+        ?? 'Sin tienda'
 }
 
 export default function LotePage() {
@@ -102,7 +103,6 @@ export default function LotePage() {
             const creados  = resultados.filter((r) => r.status === "fulfilled");
             const fallidos = resultados.filter((r) => r.status === "rejected").length;
 
-            // Extraer IDs de los productos creados (maneja distintos formatos de respuesta)
             const ids = creados
                 .map(r => r.value?.data?.id ?? r.value?.data?.data?.id ?? r.value?.id)
                 .filter(Boolean)

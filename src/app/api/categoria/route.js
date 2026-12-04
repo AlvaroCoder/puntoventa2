@@ -8,8 +8,8 @@ export async function GET() {
         if(!session) {
             return NextResponse.json({error : true, message : "No autorizado"}, {status : 401});
         }
-        const empresaId = session.empresa_id;
-        const response = await getCategorias(empresaId);
+        const response = await getCategorias();
+        console.log("Response : ", response)
         return NextResponse.json(response?.data);
     } catch (error) {
         return NextResponse.json({error : true, message : error.message}, {status : 500});
@@ -24,6 +24,7 @@ export async function POST(request) {
         }
         const body = await request.json();
         const response = await createCategoriasProducto(body);
+        console.log("Response : ", response)
         if (!response.ok) {
             throw new Error("No se pudo crear la categoria");
         }
