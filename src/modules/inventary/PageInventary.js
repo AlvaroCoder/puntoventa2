@@ -1,5 +1,6 @@
 'use client'
-import { ChevronLeft, ChevronRight,  Search, X, Trash2, Tag, FolderOpen } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, X, Trash2, Tag, FolderOpen, Pencil } from 'lucide-react';
+import Link from 'next/link';
 import React from 'react'
 import { Title } from '@/shared/components/Title';
 import CreateLinkButton from '@/shared/components/CreateLinkButton';
@@ -19,7 +20,9 @@ export default function PageInventary({
     toggleAll,
     allSelected,
     someSelected,
-    setSelected
+    setSelected,
+    onDelete,
+    onDeleteSelected,
 }) {
     return (
       <div className="p-6 flex flex-col gap-5 bg-[#E1E7F0] min-h-screen">
@@ -91,6 +94,7 @@ export default function PageInventary({
                 style={{ background: "rgba(31,47,87,0.15)" }}
               />
               <button
+                onClick={() => onDeleteSelected?.(Array.from(selected))}
                 className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors"
                 style={{ color: "#C0392B" }}
               >
@@ -156,12 +160,8 @@ export default function PageInventary({
                   return (
                     <div
                       key={cat.id}
-                      className={`flex items-center gap-4 px-5 py-3 cursor-pointer transition-colors ${
-                        isSelected
-                          ? ""
-                          : idx % 2 === 0
-                            ? "hover:bg-[rgba(31,47,87,0.02)]"
-                            : "hover:bg-[rgba(31,47,87,0.02)]"
+                      className={`group flex items-center gap-4 px-5 py-3 cursor-pointer transition-colors ${
+                        isSelected ? "" : "hover:bg-[rgba(31,47,87,0.02)]"
                       }`}
                       style={{
                         background: isSelected
@@ -172,12 +172,7 @@ export default function PageInventary({
                       }}
                       onClick={() => toggleOne(cat.id)}
                     >
-                      <div
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleOne(cat.id);
-                        }}
-                      >
+                      <div onClick={(e) => { e.stopPropagation(); toggleOne(cat.id); }}>
                         <CheckBox
                           checked={isSelected}
                           indeterminate={false}
@@ -193,6 +188,26 @@ export default function PageInventary({
                       </div>
 
                       <PathCategoryDisplay path={cat.path} />
+
+                      {/* Acciones por fila — aparecen al hover */}
+                      <div className="ml-auto flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Link
+                          href={`/dashboard/inventario/categoria/${cat.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="flex h-7 w-7 items-center justify-center rounded-lg transition-colors hover:bg-[rgba(57,96,169,0.1)]"
+                          title="Editar categoría"
+                        >
+                          <Pencil size={13} style={{ color: "#3960A9" }} />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); onDelete?.(cat.id, cat.nombre); }}
+                          className="flex h-7 w-7 items-center justify-center rounded-lg transition-colors hover:bg-red-50"
+                          title="Eliminar categoría"
+                        >
+                          <Trash2 size={13} style={{ color: "#C0392B" }} />
+                        </button>
+                      </div>
                     </div>
                   );
                 })}

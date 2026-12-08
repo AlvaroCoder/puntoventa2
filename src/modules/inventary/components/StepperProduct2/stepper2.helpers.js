@@ -15,6 +15,7 @@ export const initial = (codigo) => ({
   precio_compra: "",
   stock_inicial: 0,
   unidad: "Unidad",
-  tiene_variantes: false,
+  tiene_variantes: true,
   variantes: [],
+  sistema_talla_id: null,
 });

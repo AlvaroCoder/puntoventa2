@@ -8,6 +8,7 @@ import {
   Smartphone,
   CreditCard,
   Layers,
+  Wallet,
 } from 'lucide-react'
 import { toast } from 'react-toastify'
 import PosSteps from '@/modules/ventas/components/PosSteps'
@@ -56,9 +57,10 @@ function Card({ children, style, className = '' }) {
 
 const METODOS = [
   { key: 'EFECTIVO', label: 'Efectivo', Icon: Banknote },
-  { key: 'YAPE', label: 'Yape / Plin', Icon: Smartphone },
-  { key: 'TARJETA', label: 'Tarjeta', Icon: CreditCard },
-  { key: 'MIXTO', label: 'Mixto', Icon: Layers },
+  { key: 'YAPE',     label: 'Yape / Plin', Icon: Smartphone },
+  { key: 'TARJETA',  label: 'Tarjeta', Icon: CreditCard },
+  { key: 'MIXTO',    label: 'Mixto', Icon: Layers },
+  { key: 'CREDITO',  label: 'Fiado', Icon: Wallet },
 ]
 
 export default function PagePayment() {
@@ -119,6 +121,10 @@ export default function PagePayment() {
 
   const handleSubmit = async () => {
     if (!cartData) return
+    if (metodo === 'CREDITO' && !cliente) {
+      toast.warning('Para venta a crédito debes seleccionar un cliente primero')
+      return
+    }
     setSubmitting(true)
     try {
       const { cajaSesionId, tiendaId, trabajadorId, empresaId } = cartData
@@ -397,6 +403,19 @@ export default function PagePayment() {
             </div>
           </Card>
 
+          {/* AVISO FIADO: requiere cliente */}
+          {metodo === 'CREDITO' && !cliente && (
+            <div
+              className="flex items-center gap-3 rounded-xl px-4 py-3"
+              style={{ background: '#FEF3C7', border: '1px solid #F59E0B' }}
+            >
+              <Wallet size={16} style={{ color: '#B45309', flexShrink: 0 }} />
+              <p className="text-sm" style={{ color: '#92400E' }}>
+                Para registrar una venta a crédito debes volver y elegir un cliente.
+              </p>
+            </div>
+          )}
+
           {/* MONTO RECIBIDO (solo EFECTIVO) */}
           {metodo === 'EFECTIVO' && (
             <Card>
@@ -476,13 +495,15 @@ export default function PagePayment() {
             </button>
             <button
               onClick={handleSubmit}
-              disabled={submitting}
+              disabled={submitting || (metodo === 'CREDITO' && !cliente)}
               className="flex-1 py-3 rounded-xl text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-              style={{ background: '#FF821E' }}
+              style={{ background: metodo === 'CREDITO' ? '#1F2F57' : '#FF821E' }}
             >
               {submitting
                 ? 'Procesando...'
-                : `Cobrar S/ ${total.toFixed(2)} y emitir ${compLabel}`}
+                : metodo === 'CREDITO'
+                  ? `Registrar fiado · S/ ${total.toFixed(2)}`
+                  : `Cobrar S/ ${total.toFixed(2)} y emitir ${compLabel}`}
             </button>
           </div>
         </div>

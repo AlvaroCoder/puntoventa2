@@ -1,5 +1,5 @@
 function agregarPath(categorias) {
-  const mapa = new Map(categorias.map((cat) => [cat.id, cat]));
+  const mapa = new Map(categorias?.map((cat) => [cat.id, cat]));
 
   function obtenerPath(categoria) {
     if (categoria.categoriaPadreId === null) {
@@ -22,6 +22,13 @@ export const inventarioService = {
     const raw = await response.json();
     return agregarPath(raw || []);
   },
+  async getSistemasTalla(categoriaId) {
+    if (!categoriaId) return [];
+    const response = await fetch(`/api/categoria/${categoriaId}/sistemas-talla`);
+    if (!response.ok) return [];
+    const data = await response.json().catch(() => []);
+    return Array.isArray(data) ? data : [];
+  },
   async createCategoria(body) {
     const response = await fetch("/api/categoria", {
       method: "POST",
@@ -31,6 +38,24 @@ export const inventarioService = {
     if (!response.ok) throw new Error("Error al crear la categoria");
     const data = await response.json();
     return data
+  },
+  async updateCategoria(id, body) {
+    const response = await fetch(`/api/categoria/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || "Error al actualizar la categoría");
+    return data;
+  },
+  async deleteCategoria(id) {
+    const response = await fetch(`/api/categoria/${id}`, { method: "DELETE" });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || "Error al eliminar la categoría");
+    }
+    return true;
   },
   async getProductos() {
     const response = await fetch('/api/producto', { method: 'GET' });

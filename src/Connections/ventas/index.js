@@ -33,3 +33,11 @@ export async function createVenta(data = {}) {
 export async function getDetallesByVenta(ventaId) {
     return fetchWithAuth(`${BASE_DETALLES}/venta/${ventaId}`)
 }
+
+export async function getVentasReporte({ fechaInicio, fechaFin, tiendaId, page = 0, size = 20 } = {}) {
+    const p = new URLSearchParams({ page, size })
+    if (fechaInicio) p.set('fechaInicio', fechaInicio)
+    if (fechaFin) p.set('fechaFin', fechaFin)
+    if (tiendaId) p.set('tiendaId', tiendaId)
+    return fetchServer(`${BASE_VENTAS}?${p.toString()}`, { method: 'GET' }, 'spring')
+}

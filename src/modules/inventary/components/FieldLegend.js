@@ -27,7 +27,7 @@ export default function FieldLegend({ icon, label, description }) {
         <div className="min-w-0">
           <h3
             className="
-            text-[11px] font-extrabold
+            text-lg font-extrabold
             uppercase tracking-[0.10em]
             text-[#3960A9]
           "

@@ -4,7 +4,7 @@ import InputFillable from '@/shared/components/InputFillable';
 import SearchableSelect from '@/shared/components/Selectables/SearchableSelect';
 import SwitcherLoader from '@/shared/components/SwitcherLoader';
 import Toggle from '@/shared/components/Toggle';
-import { ChevronRight, RefreshCcw } from 'lucide-react';
+import { ChevronRight, RefreshCcw, Trash2 } from 'lucide-react';
 import React from 'react'
 
 const NAVY = "#1F2F57";
@@ -38,9 +38,12 @@ function FocusInput({ value, onChange, placeholder, ...rest }) {
 }
 
 export default function PageCreateCategory({
+    isEdit = false,
     loading,
     handleSubmit,
     onCancel,
+    onDelete,
+    deletingLabel,
     form,
     setNombreFocused,
     nombreFocused,
@@ -71,12 +74,23 @@ export default function PageCreateCategory({
                         </ButtonLinkSimple>
                         <ChevronRight size={12} />
                         <span className="font-semibold" style={{ color: NAVY }}>
-                            {form.nombre || "Nueva categoría"}
+                            {isEdit ? (form.nombre || "Editar categoría") : (form.nombre || "Nueva categoría")}
                         </span>
                     </nav>
 
                     <SwitcherLoader loading={loading}>
                         <div className="flex items-center gap-2">
+                            {isEdit && onDelete && (
+                                <button
+                                    type="button"
+                                    onClick={onDelete}
+                                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors hover:bg-red-50"
+                                    style={{ border: "0.5px solid rgba(192,57,43,0.3)", color: "#C0392B" }}
+                                >
+                                    <Trash2 size={13} />
+                                    {deletingLabel || "Eliminar"}
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={onCancel}
@@ -91,7 +105,7 @@ export default function PageCreateCategory({
                                 style={{ background: NAVY }}
                                 onClick={handleSubmit}
                             >
-                                Guardar
+                                {isEdit ? "Actualizar" : "Guardar"}
                             </button>
                         </div>
                     </SwitcherLoader>

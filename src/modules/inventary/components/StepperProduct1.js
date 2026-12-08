@@ -151,7 +151,6 @@ export default function StepperProduct1({
                 </p>
             </div>
 
-            {/* ── Tiendas ── */}
             <div>
                 <p className="text-[11px] font-semibold uppercase tracking-widest mb-3" style={{ color: 'rgba(31,47,87,0.4)' }}>
                     Tienda

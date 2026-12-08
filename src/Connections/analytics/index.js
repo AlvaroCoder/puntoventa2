@@ -24,3 +24,15 @@ export async function getDeadStock(tiendaId, dias = 60) {
 export async function getMovimientosSemanales(tiendaId, semanas = 8) {
     return fetchServer(ANALYTICS_ENDPOINTS.movimientosSemanales(tiendaId, semanas), {}, 'spring')
 }
+
+export async function getResumenVentas({ tiendaId, fechaInicio, fechaFin } = {}) {
+    return fetchServer(ANALYTICS_ENDPOINTS.resumen({ tiendaId, fechaInicio, fechaFin }), {}, 'spring')
+}
+
+export async function getVentasPorDia({ tiendaId, fechaInicio, fechaFin } = {}) {
+    return fetchServer(ANALYTICS_ENDPOINTS.ventasPorDia({ tiendaId, fechaInicio, fechaFin }), {}, 'spring')
+}
+
+export async function getIngresosPorMetodo({ tiendaId, fechaInicio, fechaFin } = {}) {
+    return fetchServer(ANALYTICS_ENDPOINTS.ingresosPorMetodo({ tiendaId, fechaInicio, fechaFin }), {}, 'spring')
+}

@@ -9,7 +9,6 @@ export async function GET() {
             return NextResponse.json({error : true, message : "No autorizado"}, {status : 401});
         }
         const response = await getCategorias();
-        console.log("Response : ", response)
         return NextResponse.json(response?.data);
     } catch (error) {
         return NextResponse.json({error : true, message : error.message}, {status : 500});

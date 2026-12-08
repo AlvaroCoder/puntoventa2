@@ -20,5 +20,24 @@ export const ventasService = {
         });
         const raw = await response.json();
         return { ok: response.ok, error: !response.ok, data: raw?.data ?? raw, message: raw?.message ?? '' };
-    }
+    },
+    async getReporte({ fechaInicio, fechaFin, tiendaId, page = 0, size = 20 } = {}) {
+        const p = new URLSearchParams({ page, size })
+        if (fechaInicio) p.set('fechaInicio', fechaInicio)
+        if (fechaFin) p.set('fechaFin', fechaFin)
+        if (tiendaId) p.set('tiendaId', tiendaId)
+        const response = await fetch(`/api/ventas?${p.toString()}`)
+        if (!response.ok) throw new Error('Error al obtener ventas')
+        return response.json()
+    },
+    async getResumenVentas({ fechaInicio, fechaFin, tiendaId } = {}) {
+        const p = new URLSearchParams()
+        if (tiendaId) p.set('tiendaId', tiendaId)
+        if (fechaInicio) p.set('fechaInicio', fechaInicio)
+        if (fechaFin) p.set('fechaFin', fechaFin)
+        const qs = p.toString()
+        const response = await fetch(`/api/analytics/resumen${qs ? '?' + qs : ''}`)
+        if (!response.ok) return null
+        return response.json()
+    },
 }

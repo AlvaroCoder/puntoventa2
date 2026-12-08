@@ -25,21 +25,18 @@ export default function LotePage() {
     const [guardando,           setGuardando]           = useState(false);
     const [payload,             setPayload]             = useState(null);
 
-    // Post-creación: modal de etiquetas
     const [mostrarEtiquetas, setMostrarEtiquetas] = useState(false);
     const [idsCreados,       setIdsCreados]       = useState([]);
     const [exitosos,         setExitosos]         = useState(0);
 
     const router = useRouter();
 
-    // Auto-seleccionar primera tienda y primer almacén
     useEffect(() => {
         if (!almacenes || almacenes.length === 0) return;
         if (almacenSeleccionado) return;
         const primero = almacenes[0];
         setTiendaSeleccionada(tiendaNombre(primero));
         setAlmacenSel(primero);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [almacenes]);
 
     const hayErrores = false;
@@ -79,7 +76,8 @@ export default function LotePage() {
                         unidadMedida:        producto.unidad || "UNIDAD",
                         impuestoPorcentaje:  parseFloat(producto.impuesto_porcentaje) || 18.00,
                         aplicaIgv:           producto.aplica_igv ?? true,
-                        tieneVariantes:      variantes.length > 0,
+                        tieneVariantes:      producto.tiene_variantes ?? variantes.length > 0,
+                        sistemaTallaId:      producto.sistema_talla_id ?? null,
                         stockInicial:        parseInt(producto.stock_inicial) || 0,
                         stockMinimo:         parseInt(producto.stock_minimo) || 0,
                         almacenId:           (parseInt(producto.stock_inicial) || 0) > 0 ? almacenId : null,

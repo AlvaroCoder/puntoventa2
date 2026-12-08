@@ -62,6 +62,18 @@ export async function createCategoriasProducto(data) {
     return fetchServer(ENDPOINTS_PRODUCTO.createCategoria(), {method : 'POST', body : data}, 'spring')
 }
 
+export async function updateCategoriasProducto(id, data) {
+    return fetchServer(ENDPOINTS_PRODUCTO.updateCategoria(id), {method : 'PUT', body : data}, 'spring')
+}
+
+export async function deleteCategoriasProducto(id) {
+    return fetchServer(ENDPOINTS_PRODUCTO.deleteCategoria(id), {method : 'DELETE'}, 'spring')
+}
+
+export async function getSistemasTallaByCategoria(id) {
+    return fetchServer(ENDPOINTS_PRODUCTO.getSistemasTalla(id), {method : 'GET'}, 'spring')
+}
+
 export async function getCategorias() {
     return fetchServer(ENDPOINTS_PRODUCTO.getAllCategoriesByUser())
 }

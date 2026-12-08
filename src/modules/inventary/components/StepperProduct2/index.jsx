@@ -70,7 +70,6 @@ export default function StepperProduct2({
 
   return (
     <section className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 sm:py-6 xl:px-8">
-      {/* ── Header ─────────────────────────────────────────────────── */}
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
           <div
@@ -112,13 +111,11 @@ export default function StepperProduct2({
         </div>
       </div>
 
-      {/* ── Info bar: Almacén / Fecha / Referencia ─────────────────── */}
       <div
         className="mb-5 rounded-xl border bg-white px-5 py-4 shadow-sm"
         style={{ borderColor: `${NAVY}17` }}
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-0">
-          {/* Almacén */}
           <div className="flex-1 min-w-0">
             <Info
               icon={<Warehouse />}
@@ -128,7 +125,6 @@ export default function StepperProduct2({
             />
           </div>
 
-          {/* Fecha */}
           <div
             className="flex-1 min-w-0 sm:border-l sm:pl-5"
             style={{ borderColor: `${NAVY}14` }}
@@ -151,7 +147,6 @@ export default function StepperProduct2({
             >
               Referencia del lote
             </p>
-            {/* Input sin ícono solapado — usamos wrapper propio */}
             <div className="relative">
               <FileText
                 size={14}
@@ -177,7 +172,6 @@ export default function StepperProduct2({
         </div>
       </div>
 
-      {/* ── Main grid: form + aside panel ──────────────────────────── */}
       <div
         className="grid w-full items-start gap-5"
         style={{ gridTemplateColumns: "minmax(0,1fr) 360px" }}
@@ -237,9 +231,7 @@ export default function StepperProduct2({
               )}
             </div>
 
-            {/* Form body */}
             <div className="space-y-7 px-5 py-6 sm:px-6">
-              {/* ── Información básica ── */}
               <fieldset className="min-w-0">
                 <FieldLegend
                   icon={<Tag />}
@@ -306,7 +298,7 @@ export default function StepperProduct2({
               </fieldset>
 
               {/* ── Stock y precio ── */}
-              <fieldset className="min-w-0">
+              <fieldset className="min-w-0 mt-4">
                 <FieldLegend
                   icon={<BarChart3 />}
                   label="Stock y precio"
@@ -384,8 +376,7 @@ export default function StepperProduct2({
                 </div>
               </fieldset>
 
-              {/* ── Tallas y colores ── */}
-              <fieldset className="min-w-0">
+              <fieldset className="min-w-0 mt-4">
                 <FieldLegend
                   icon={<Layers3 />}
                   label="Tallas y colores"
@@ -393,9 +384,11 @@ export default function StepperProduct2({
                 />
                 <SeccionVariantes
                   key={form.codigo}
-                  setVariantes={(variantes) => {
+                  categoriaId={form.categoria}
+                  onVariantesChange={({ variantes, tieneVariantes, sistemaTallaId }) => {
                     change("variantes", variantes);
-                    change("tiene_variantes", variantes.length > 0);
+                    change("tiene_variantes", tieneVariantes);
+                    change("sistema_talla_id", sistemaTallaId);
                   }}
                 />
               </fieldset>
@@ -403,7 +396,6 @@ export default function StepperProduct2({
               <ConfigAvanzada form={form} change={change} />
             </div>
 
-            {/* Card footer */}
             <div
               className="border-t px-5 py-4 sm:px-6"
               style={{ borderColor: `${NAVY}14`, background: "#F8FAFC" }}

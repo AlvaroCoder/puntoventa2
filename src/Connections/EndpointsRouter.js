@@ -37,7 +37,10 @@ export const PRODUCTO_ENDPOINTS = {
     createProducto: () => `${BASE_PRODUCTO}`,
     getAllProductosByIdEmpresa : (empresaId)=>`${BASE_PRODUCTO}/empresa/${empresaId}` ,
     getAllCategoriesByUser: () => `${BASE_CATEGORIA}`,
-  createCategoria: () => `${BASE_CATEGORIA}`,
+    createCategoria: () => `${BASE_CATEGORIA}`,
+    updateCategoria: (id) => `${BASE_CATEGORIA}/${id}`,
+    deleteCategoria: (id) => `${BASE_CATEGORIA}/${id}`,
+    getSistemasTalla: (id) => `${BASE_CATEGORIA}/${id}/sistemas-talla`,
 }
 
 export const VARIANTES_ENDPOINTS = {
@@ -50,6 +53,15 @@ export const IMAGES_ENDPOINTS = {
 
 const BASE_ANALYTICS = BASE_URL_SPRING + '/api/analytics'
 
+function analyticsQS({ tiendaId, fechaInicio, fechaFin } = {}) {
+    const p = new URLSearchParams()
+    if (tiendaId) p.set('tiendaId', tiendaId)
+    if (fechaInicio) p.set('fechaInicio', fechaInicio)
+    if (fechaFin) p.set('fechaFin', fechaFin)
+    const qs = p.toString()
+    return qs ? '?' + qs : ''
+}
+
 export const ANALYTICS_ENDPOINTS = {
     estadoInventario:       (tiendaId)          => `${BASE_ANALYTICS}/estado-inventario${tiendaId ? `?tiendaId=${tiendaId}` : ''}`,
     valorInventario:        (tiendaId)          => `${BASE_ANALYTICS}/valor-inventario${tiendaId ? `?tiendaId=${tiendaId}` : ''}`,
@@ -57,4 +69,8 @@ export const ANALYTICS_ENDPOINTS = {
     ventasDiarias:          (tiendaId, dias=30) => `${BASE_ANALYTICS}/ventas-diarias?${tiendaId ? `tiendaId=${tiendaId}&` : ''}dias=${dias}`,
     deadStock:              (tiendaId, dias=60) => `${BASE_ANALYTICS}/dead-stock?${tiendaId ? `tiendaId=${tiendaId}&` : ''}dias=${dias}`,
     movimientosSemanales:   (tiendaId, sem=8)   => `${BASE_ANALYTICS}/movimientos-semanales?${tiendaId ? `tiendaId=${tiendaId}&` : ''}semanas=${sem}`,
+    resumen:              (params) => `${BASE_ANALYTICS}/resumen${analyticsQS(params)}`,
+    ventasPorDia:         (params) => `${BASE_ANALYTICS}/ventas-por-dia${analyticsQS(params)}`,
+    productosMasVendidos: (params) => `${BASE_ANALYTICS}/productos-mas-vendidos${analyticsQS(params)}`,
+    ingresosPorMetodo:    (params) => `${BASE_ANALYTICS}/ingresos-por-metodo-pago${analyticsQS(params)}`,
 }

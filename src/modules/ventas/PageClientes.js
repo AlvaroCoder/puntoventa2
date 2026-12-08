@@ -79,7 +79,7 @@ export default function PageClientes({
 
           <AppButton
             variant="primary"
-            handleClick={() => router.push("/dashboard/ventas/clientes/crear")}
+            onClick={() => router.push("/dashboard/ventas/clientes/crear")}
           >
             <Plus size={14} />
             <span>Nuevo Cliente</span>

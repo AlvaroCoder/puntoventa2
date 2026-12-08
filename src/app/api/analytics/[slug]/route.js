@@ -7,15 +7,21 @@ import {
     getVentasDiarias,
     getDeadStock,
     getMovimientosSemanales,
+    getResumenVentas,
+    getVentasPorDia,
+    getIngresosPorMetodo,
 } from '@/Connections/analytics'
 
 const HANDLERS = {
-    'estado-inventario':     (tiendaId, _p) => getEstadoInventario(tiendaId),
-    'valor-inventario':      (tiendaId, _p) => getValorInventario(tiendaId),
-    'top-productos':         (tiendaId, p)  => getTopProductos(tiendaId, p.get('dias') ?? 30),
-    'ventas-diarias':        (tiendaId, p)  => getVentasDiarias(tiendaId, p.get('dias') ?? 30),
-    'dead-stock':            (tiendaId, p)  => getDeadStock(tiendaId, p.get('dias') ?? 60),
-    'movimientos-semanales': (tiendaId, p)  => getMovimientosSemanales(tiendaId, p.get('semanas') ?? 8),
+    'estado-inventario':        (tiendaId, _p) => getEstadoInventario(tiendaId),
+    'valor-inventario':         (tiendaId, _p) => getValorInventario(tiendaId),
+    'top-productos':            (tiendaId, p)  => getTopProductos(tiendaId, p.get('dias') ?? 30),
+    'ventas-diarias':           (tiendaId, p)  => getVentasDiarias(tiendaId, p.get('dias') ?? 30),
+    'dead-stock':               (tiendaId, p)  => getDeadStock(tiendaId, p.get('dias') ?? 60),
+    'movimientos-semanales':    (tiendaId, p)  => getMovimientosSemanales(tiendaId, p.get('semanas') ?? 8),
+    'resumen':                  (tiendaId, p)  => getResumenVentas({ tiendaId, fechaInicio: p.get('fechaInicio'), fechaFin: p.get('fechaFin') }),
+    'ventas-por-dia':           (tiendaId, p)  => getVentasPorDia({ tiendaId, fechaInicio: p.get('fechaInicio'), fechaFin: p.get('fechaFin') }),
+    'ingresos-por-metodo-pago': (tiendaId, p)  => getIngresosPorMetodo({ tiendaId, fechaInicio: p.get('fechaInicio'), fechaFin: p.get('fechaFin') }),
 }
 
 export async function GET(request, { params }) {

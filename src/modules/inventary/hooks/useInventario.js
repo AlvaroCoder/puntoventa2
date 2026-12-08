@@ -10,7 +10,8 @@ export default function useInventario(tiendaId = 1) {
   const [error, setError] = useState(null);
   const [productosByTienda, setProductosByTienda] = useState([]);
 
-  useEffect(() => {
+  const fetchAll = React.useCallback(() => {
+    setLoading(true);
     withLoading(
       Promise.all([
         inventarioService.getProductos(),
@@ -25,7 +26,9 @@ export default function useInventario(tiendaId = 1) {
       })
       .catch(setError)
       .finally(() => setLoading(false));
-  }, [tiendaId]); 
+  }, [tiendaId]);
 
-  return { categorias, productos, productosByTienda, loading, error };
+  useEffect(() => { fetchAll(); }, [tiendaId]);
+
+  return { categorias, productos, productosByTienda, loading, error, refetch: fetchAll };
 }
