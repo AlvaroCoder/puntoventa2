@@ -14,8 +14,6 @@ import { toast } from 'react-toastify'
 import PosSteps from '@/modules/ventas/components/PosSteps'
 import { ventasService } from '@/modules/ventas/service/ventas.service'
 
-/* ─── helpers ─────────────────────────────────────────────────────────────── */
-
 function roundUp50(n) {
   return Math.ceil(n / 50) * 50
 }
@@ -68,7 +66,6 @@ export default function PagePayment() {
   const searchParams = useSearchParams()
   const cajaId = searchParams.get('cajaId')
 
-  /* ── sessionStorage ── */
   const [cartData, setCartData] = useState(null)
 
   useEffect(() => {
@@ -84,7 +81,6 @@ export default function PagePayment() {
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* ── form state ── */
   const [tipoComprobante, setTipoComprobante] = useState('BOLETA')
   const [metodo, setMetodo] = useState('EFECTIVO')
   const [efectivo, setEfectivo] = useState('')
@@ -93,7 +89,6 @@ export default function PagePayment() {
   /* ── derived ── */
   const carrito = cartData?.carrito ?? []
   const cliente = cartData?.cliente ?? null
-
   const total = useMemo(
     () =>
       carrito.reduce((sum, l) => sum + l.precio * l.qty - (parseFloat(l.descuento) || 0), 0),
@@ -127,7 +122,8 @@ export default function PagePayment() {
     }
     setSubmitting(true)
     try {
-      const { cajaSesionId, tiendaId, trabajadorId, empresaId } = cartData
+      const { cajaSesionId, tiendaId, trabajadorId, empresaId,
+              tiendaNombre, empresaNombre, empresaRuc, empresaDireccion } = cartData
 
       const detalles = carrito.map((line) => {
         const descuentoLinea = parseFloat(line.descuento) || 0
@@ -152,12 +148,14 @@ export default function PagePayment() {
         tiendaId,
         cajaSesionId,
         trabajadorId,
-        clienteId:       cliente?.id ?? null,
-        tipoPago:        metodo,
+        clienteId:        cliente?.id ?? null,
+        tipoPago:         metodo,
         tipoComprobante,
-        descuento:       0,
+        descuento:        0,
         montoRecibido,
-        observaciones:   null,
+        puntosCanjeados:  0,
+        esCampana:        false,
+        observaciones:    null,
         detalles,
       }
 
@@ -209,6 +207,11 @@ export default function PagePayment() {
           cambio,
           opGravada,
           igv,
+          // Datos de empresa/tienda para el ticket
+          tiendaNombre,
+          empresaNombre,
+          empresaRuc,
+          empresaDireccion,
         })
       )
 
@@ -234,17 +237,16 @@ export default function PagePayment() {
 
   /* ════════════════════════════════════════════════════════════════════════ */
   return (
-    <div className="min-h-screen" style={{ background: '#E8EDF5' }}>
-
+    <div className="min-h-screen" style={{ background: "#E8EDF5" }}>
       {/* ── Top bar ── */}
       <div
         className="bg-white px-6 py-3 flex items-center justify-between gap-4"
-        style={{ borderBottom: '0.5px solid rgba(31,47,87,0.1)' }}
+        style={{ borderBottom: "0.5px solid rgba(31,47,87,0.1)" }}
       >
         <button
           onClick={() => router.back()}
           className="flex items-center gap-1.5 text-sm transition-opacity hover:opacity-70"
-          style={{ color: '#1F2F57' }}
+          style={{ color: "#1F2F57" }}
         >
           <ArrowLeft size={15} />
           <span className="font-medium">Volver</span>
@@ -257,10 +259,8 @@ export default function PagePayment() {
 
       {/* ── Body ── */}
       <div className="max-w-5xl mx-auto px-4 py-6 flex flex-col lg:flex-row gap-5 items-start">
-
         {/* ══ Left: form ══ */}
         <div className="flex-1 min-w-0 flex flex-col gap-4">
-
           {/* CLIENTE */}
           <Card>
             <SectionTitle>Cliente</SectionTitle>
@@ -268,29 +268,44 @@ export default function PagePayment() {
               <div className="flex items-center gap-3">
                 <div
                   className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-white text-sm font-bold"
-                  style={{ background: '#198E7B' }}
+                  style={{ background: "#198E7B" }}
                 >
-                  {initials(cliente.nombre ?? `${cliente.nombre ?? ''}`)}
+                  {initials(
+                    cliente.nombre ?? `${cliente.nombre_completo ?? ""}`,
+                  )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold truncate" style={{ color: '#1F2F57' }}>
-                    {cliente.nombre}
+                  <p
+                    className="text-sm font-semibold truncate"
+                    style={{ color: "#1F2F57" }}
+                  >
+                    {cliente.nombre_completo}
                   </p>
-                  <p className="text-xs mt-0.5" style={{ color: 'rgba(31,47,87,0.5)' }}>
-                    {cliente.dni ?? cliente.documento} &middot; {cliente.telefono ?? '—'}
+                  <p
+                    className="text-xs mt-0.5"
+                    style={{ color: "rgba(31,47,87,0.5)" }}
+                  >
+                    {cliente.dni ?? cliente.numero_documento} &middot;{" "}
+                    
                   </p>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <span
                     className="text-xs font-medium px-2 py-0.5 rounded-full"
-                    style={{ background: 'rgba(25,142,123,0.1)', color: '#198E7B' }}
+                    style={{
+                      background: "rgba(25,142,123,0.1)",
+                      color: "#198E7B",
+                    }}
                   >
                     Elegido en la venta
                   </span>
                   <button
                     onClick={() => router.back()}
                     className="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors hover:bg-gray-50"
-                    style={{ border: '0.5px solid rgba(31,47,87,0.2)', color: '#1F2F57' }}
+                    style={{
+                      border: "0.5px solid rgba(31,47,87,0.2)",
+                      color: "#1F2F57",
+                    }}
                   >
                     Cambiar
                   </button>
@@ -300,19 +315,25 @@ export default function PagePayment() {
               <div className="flex items-center gap-3">
                 <div
                   className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                  style={{ background: 'rgba(31,47,87,0.07)' }}
+                  style={{ background: "rgba(31,47,87,0.07)" }}
                 >
-                  <User size={18} style={{ color: 'rgba(31,47,87,0.4)' }} />
+                  <User size={18} style={{ color: "rgba(31,47,87,0.4)" }} />
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm" style={{ color: 'rgba(31,47,87,0.5)' }}>
+                  <p
+                    className="text-sm"
+                    style={{ color: "rgba(31,47,87,0.5)" }}
+                  >
                     Sin cliente asignado
                   </p>
                 </div>
                 <button
                   onClick={() => router.back()}
                   className="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors hover:bg-gray-50"
-                  style={{ border: '0.5px solid rgba(31,47,87,0.2)', color: '#1F2F57' }}
+                  style={{
+                    border: "0.5px solid rgba(31,47,87,0.2)",
+                    color: "#1F2F57",
+                  }}
                 >
                   Agregar
                 </button>
@@ -325,10 +346,18 @@ export default function PagePayment() {
             <SectionTitle>¿Qué comprobante emites?</SectionTitle>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { key: 'BOLETA', title: 'Boleta', sub: 'Para personas · con DNI' },
-                { key: 'FACTURA', title: 'Factura', sub: 'Para empresas · requiere RUC' },
+                {
+                  key: "BOLETA",
+                  title: "Boleta",
+                  sub: "Para personas · con DNI",
+                },
+                {
+                  key: "FACTURA",
+                  title: "Factura",
+                  sub: "Para empresas · requiere RUC",
+                },
               ].map(({ key, title, sub }) => {
-                const active = tipoComprobante === key
+                const active = tipoComprobante === key;
                 return (
                   <button
                     key={key}
@@ -336,35 +365,43 @@ export default function PagePayment() {
                     className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all"
                     style={{
                       border: active
-                        ? '1.5px solid #1F2F57'
-                        : '1px solid rgba(31,47,87,0.15)',
-                      background: active ? 'rgba(31,47,87,0.03)' : '#fff',
+                        ? "1.5px solid #1F2F57"
+                        : "1px solid rgba(31,47,87,0.15)",
+                      background: active ? "rgba(31,47,87,0.03)" : "#fff",
                     }}
                   >
                     {/* radio dot */}
                     <div
                       className="w-4 h-4 rounded-full flex-shrink-0 flex items-center justify-center"
                       style={{
-                        border: active ? '1.5px solid #1F2F57' : '1.5px solid rgba(31,47,87,0.3)',
+                        border: active
+                          ? "1.5px solid #1F2F57"
+                          : "1.5px solid rgba(31,47,87,0.3)",
                       }}
                     >
                       {active && (
                         <div
                           className="w-2 h-2 rounded-full"
-                          style={{ background: '#1F2F57' }}
+                          style={{ background: "#1F2F57" }}
                         />
                       )}
                     </div>
                     <div>
-                      <p className="text-sm font-semibold" style={{ color: '#1F2F57' }}>
+                      <p
+                        className="text-sm font-semibold"
+                        style={{ color: "#1F2F57" }}
+                      >
                         {title}
                       </p>
-                      <p className="text-xs mt-0.5" style={{ color: 'rgba(31,47,87,0.5)' }}>
+                      <p
+                        className="text-xs mt-0.5"
+                        style={{ color: "rgba(31,47,87,0.5)" }}
+                      >
                         {sub}
                       </p>
                     </div>
                   </button>
-                )
+                );
               })}
             </div>
           </Card>
@@ -374,7 +411,7 @@ export default function PagePayment() {
             <SectionTitle>Método de pago</SectionTitle>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {METODOS.map(({ key, label, Icon }) => {
-                const active = metodo === key
+                const active = metodo === key;
                 return (
                   <button
                     key={key}
@@ -382,53 +419,61 @@ export default function PagePayment() {
                     className="flex flex-col items-center gap-2 py-4 px-2 rounded-xl transition-all"
                     style={{
                       border: active
-                        ? '1.5px solid #1F2F57'
-                        : '1px solid rgba(31,47,87,0.15)',
-                      background: active ? 'rgba(31,47,87,0.04)' : '#fff',
+                        ? "1.5px solid #1F2F57"
+                        : "1px solid rgba(31,47,87,0.15)",
+                      background: active ? "rgba(31,47,87,0.04)" : "#fff",
                     }}
                   >
                     <Icon
                       size={20}
-                      style={{ color: active ? '#1F2F57' : 'rgba(31,47,87,0.45)' }}
+                      style={{
+                        color: active ? "#1F2F57" : "rgba(31,47,87,0.45)",
+                      }}
                     />
                     <span
                       className="text-xs font-medium text-center"
-                      style={{ color: active ? '#1F2F57' : 'rgba(31,47,87,0.6)' }}
+                      style={{
+                        color: active ? "#1F2F57" : "rgba(31,47,87,0.6)",
+                      }}
                     >
                       {label}
                     </span>
                   </button>
-                )
+                );
               })}
             </div>
           </Card>
 
           {/* AVISO FIADO: requiere cliente */}
-          {metodo === 'CREDITO' && !cliente && (
+          {metodo === "CREDITO" && !cliente && (
             <div
               className="flex items-center gap-3 rounded-xl px-4 py-3"
-              style={{ background: '#FEF3C7', border: '1px solid #F59E0B' }}
+              style={{ background: "#FEF3C7", border: "1px solid #F59E0B" }}
             >
-              <Wallet size={16} style={{ color: '#B45309', flexShrink: 0 }} />
-              <p className="text-sm" style={{ color: '#92400E' }}>
-                Para registrar una venta a crédito debes volver y elegir un cliente.
+              <Wallet size={16} style={{ color: "#B45309", flexShrink: 0 }} />
+              <p className="text-sm" style={{ color: "#92400E" }}>
+                Para registrar una venta a crédito debes volver y elegir un
+                cliente.
               </p>
             </div>
           )}
 
           {/* MONTO RECIBIDO (solo EFECTIVO) */}
-          {metodo === 'EFECTIVO' && (
+          {metodo === "EFECTIVO" && (
             <Card>
               <SectionTitle>Monto recibido</SectionTitle>
 
               {/* Input grande */}
               <div
                 className="flex items-center gap-0 rounded-xl overflow-hidden mb-4"
-                style={{ border: '2px solid #1F2F57' }}
+                style={{ border: "2px solid #1F2F57" }}
               >
                 <span
                   className="px-4 py-3 text-2xl font-bold bg-white select-none"
-                  style={{ color: '#1F2F57', borderRight: '1px solid rgba(31,47,87,0.15)' }}
+                  style={{
+                    color: "#1F2F57",
+                    borderRight: "1px solid rgba(31,47,87,0.15)",
+                  }}
                 >
                   S/
                 </span>
@@ -440,30 +485,30 @@ export default function PagePayment() {
                   onChange={(e) => setEfectivo(e.target.value)}
                   placeholder={total.toFixed(2)}
                   className="flex-1 px-4 py-3 text-2xl font-bold outline-none bg-white"
-                  style={{ color: '#1F2F57' }}
+                  style={{ color: "#1F2F57" }}
                 />
               </div>
 
               {/* Quick pills */}
               <div className="flex flex-wrap gap-2 mb-4">
                 {pills.map((p) => {
-                  const active = parseFloat(efectivo) === p.value
+                  const active = parseFloat(efectivo) === p.value;
                   return (
                     <button
                       key={p.label}
                       onClick={() => setEfectivo(String(p.value))}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
                       style={{
-                        background: active ? '#1F2F57' : '#fff',
-                        color: active ? '#fff' : '#1F2F57',
+                        background: active ? "#1F2F57" : "#fff",
+                        color: active ? "#fff" : "#1F2F57",
                         border: active
-                          ? '1px solid #1F2F57'
-                          : '1px solid rgba(31,47,87,0.2)',
+                          ? "1px solid #1F2F57"
+                          : "1px solid rgba(31,47,87,0.2)",
                       }}
                     >
                       {p.label}
                     </button>
-                  )
+                  );
                 })}
               </div>
 
@@ -471,13 +516,19 @@ export default function PagePayment() {
               {montoEfectivo > 0 && (
                 <div
                   className="flex items-center justify-between px-4 py-3 rounded-xl"
-                  style={{ background: '#E4F5F1' }}
+                  style={{ background: "#E4F5F1" }}
                 >
-                  <span className="text-sm font-medium" style={{ color: '#198E7B' }}>
+                  <span
+                    className="text-sm font-medium"
+                    style={{ color: "#198E7B" }}
+                  >
                     Vuelto
                   </span>
-                  <span className="text-lg font-bold" style={{ color: '#198E7B' }}>
-                    S/ {cambio > 0 ? cambio.toFixed(2) : '0.00'}
+                  <span
+                    className="text-lg font-bold"
+                    style={{ color: "#198E7B" }}
+                  >
+                    S/ {cambio > 0 ? cambio.toFixed(2) : "0.00"}
                   </span>
                 </div>
               )}
@@ -489,19 +540,24 @@ export default function PagePayment() {
             <button
               onClick={() => router.back()}
               className="px-5 py-3 rounded-xl text-sm font-medium transition-colors hover:bg-gray-50"
-              style={{ border: '0.5px solid rgba(31,47,87,0.2)', color: '#1F2F57' }}
+              style={{
+                border: "0.5px solid rgba(31,47,87,0.2)",
+                color: "#1F2F57",
+              }}
             >
               Cancelar
             </button>
             <button
               onClick={handleSubmit}
-              disabled={submitting || (metodo === 'CREDITO' && !cliente)}
+              disabled={submitting || (metodo === "CREDITO" && !cliente)}
               className="flex-1 py-3 rounded-xl text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-              style={{ background: metodo === 'CREDITO' ? '#1F2F57' : '#FF821E' }}
+              style={{
+                background: metodo === "CREDITO" ? "#1F2F57" : "#FF821E",
+              }}
             >
               {submitting
-                ? 'Procesando...'
-                : metodo === 'CREDITO'
+                ? "Procesando..."
+                : metodo === "CREDITO"
                   ? `Registrar fiado · S/ ${total.toFixed(2)}`
                   : `Cobrar S/ ${total.toFixed(2)} y emitir ${compLabel}`}
             </button>
@@ -513,23 +569,26 @@ export default function PagePayment() {
           <Card>
             {/* Header */}
             <div className="flex items-center justify-between mb-1">
-              <p className="text-base font-bold" style={{ color: '#1F2F57' }}>
+              <p className="text-base font-bold" style={{ color: "#1F2F57" }}>
                 Resumen
               </p>
               <button
                 onClick={() => router.back()}
                 className="text-xs font-medium transition-opacity hover:opacity-70"
-                style={{ color: '#198E7B' }}
+                style={{ color: "#198E7B" }}
               >
                 Editar
               </button>
             </div>
-            <p className="text-xs mb-4" style={{ color: 'rgba(31,47,87,0.5)' }}>
-              {carrito.reduce((s, l) => s + l.qty, 0)} art&iacute;culos &middot;{' '}
-              {tipoComprobante === 'BOLETA' ? 'Boleta B001' : 'Factura F001'}
+            <p className="text-xs mb-4" style={{ color: "rgba(31,47,87,0.5)" }}>
+              {carrito.reduce((s, l) => s + l.qty, 0)} art&iacute;culos &middot;{" "}
+              {tipoComprobante === "BOLETA" ? "Boleta B001" : "Factura F001"}
             </p>
             {cliente && (
-              <p className="text-xs mb-4 font-medium" style={{ color: '#1F2F57' }}>
+              <p
+                className="text-xs mb-4 font-medium"
+                style={{ color: "#1F2F57" }}
+              >
                 {cliente.nombre}
               </p>
             )}
@@ -539,24 +598,39 @@ export default function PagePayment() {
               {carrito.map((line, i) => (
                 <div key={i} className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium truncate" style={{ color: '#1F2F57' }}>
+                    <p
+                      className="text-xs font-medium truncate"
+                      style={{ color: "#1F2F57" }}
+                    >
                       {line.nombre}
                     </p>
                     {line.varianteSeleccionada && (
-                      <p className="text-[11px] mt-0.5" style={{ color: 'rgba(31,47,87,0.45)' }}>
-                        {[line.varianteSeleccionada.talla, line.varianteSeleccionada.color]
+                      <p
+                        className="text-[11px] mt-0.5"
+                        style={{ color: "rgba(31,47,87,0.45)" }}
+                      >
+                        {[
+                          line.varianteSeleccionada.talla,
+                          line.varianteSeleccionada.color,
+                        ]
                           .filter(Boolean)
-                          .join(' · ')}{' '}
+                          .join(" · ")}{" "}
                         &times; {line.qty}
                       </p>
                     )}
                     {!line.varianteSeleccionada && (
-                      <p className="text-[11px] mt-0.5" style={{ color: 'rgba(31,47,87,0.45)' }}>
+                      <p
+                        className="text-[11px] mt-0.5"
+                        style={{ color: "rgba(31,47,87,0.45)" }}
+                      >
                         &times; {line.qty}
                       </p>
                     )}
                   </div>
-                  <p className="text-xs font-semibold flex-shrink-0" style={{ color: '#1F2F57' }}>
+                  <p
+                    className="text-xs font-semibold flex-shrink-0"
+                    style={{ color: "#1F2F57" }}
+                  >
                     S/ {(line.precio * line.qty).toFixed(2)}
                   </p>
                 </div>
@@ -564,23 +638,32 @@ export default function PagePayment() {
             </div>
 
             {/* Separator */}
-            <div className="border-t mb-3" style={{ borderColor: 'rgba(31,47,87,0.07)' }} />
+            <div
+              className="border-t mb-3"
+              style={{ borderColor: "rgba(31,47,87,0.07)" }}
+            />
 
             {/* Totals */}
             <div className="flex flex-col gap-1.5 mb-4">
               <div className="flex justify-between">
-                <span className="text-xs" style={{ color: 'rgba(31,47,87,0.55)' }}>
+                <span
+                  className="text-xs"
+                  style={{ color: "rgba(31,47,87,0.55)" }}
+                >
                   Op. gravada
                 </span>
-                <span className="text-xs" style={{ color: '#1F2F57' }}>
+                <span className="text-xs" style={{ color: "#1F2F57" }}>
                   S/ {opGravada.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-xs" style={{ color: 'rgba(31,47,87,0.55)' }}>
+                <span
+                  className="text-xs"
+                  style={{ color: "rgba(31,47,87,0.55)" }}
+                >
                   IGV (18%)
                 </span>
-                <span className="text-xs" style={{ color: '#1F2F57' }}>
+                <span className="text-xs" style={{ color: "#1F2F57" }}>
                   S/ {igv.toFixed(2)}
                 </span>
               </div>
@@ -589,9 +672,12 @@ export default function PagePayment() {
             {/* Navy total box */}
             <div
               className="flex items-center justify-between px-4 py-3.5 rounded-xl"
-              style={{ background: '#1F2F57' }}
+              style={{ background: "#1F2F57" }}
             >
-              <span className="text-xs font-medium" style={{ color: 'rgba(255,255,255,0.65)' }}>
+              <span
+                className="text-xs font-medium"
+                style={{ color: "rgba(255,255,255,0.65)" }}
+              >
                 Total a cobrar
               </span>
               <span className="text-xl font-bold text-white">
@@ -600,8 +686,7 @@ export default function PagePayment() {
             </div>
           </Card>
         </div>
-
       </div>
     </div>
-  )
+  );
 }

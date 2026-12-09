@@ -2,7 +2,7 @@
 import { getSession } from '@/lib/authentication'
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3030'
-const BASE_URL_2 = process.env.NEXT_PUBLIC_BASE_URL_2 ?? 'http://localhost:8085'
+const BASE_URL_2 = process.env.NEXT_PUBLIC_API_TRANSACCIONAL_URL ?? 'http://localhost:8085'
 
 export async function fetchWithAuth(endpoint, { method = 'GET', body = null, params = {} } = {}, type_api = 'express') {
     const session = await getSession()

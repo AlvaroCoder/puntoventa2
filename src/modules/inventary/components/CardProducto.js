@@ -10,6 +10,7 @@ const COLOR_HEX = {
 };
 
 export default function CardProducto({ product, onDelete }) {
+  const estadoCodigo = product.estadoCodigo  // 'libre' | 'existe' | null
   const [confirm, setConfirm] = useState(false);
   const [leaving, setLeaving]   = useState(false);
 
@@ -69,11 +70,22 @@ export default function CardProducto({ product, onDelete }) {
                 {product.codigo}
               </p>
             </div>
-            <div
-              className="shrink-0 text-sm font-extrabold"
-              style={{ color: '#3960A9' }}
-            >
-              S/ {Number(product.precio_venta || 0).toFixed(2)}
+            <div className="flex flex-col items-end gap-1 shrink-0">
+              <span className="text-sm font-extrabold" style={{ color: '#3960A9' }}>
+                S/ {Number(product.precio_venta || 0).toFixed(2)}
+              </span>
+              {estadoCodigo === 'existe' && (
+                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full"
+                  style={{ background: 'rgba(217,119,6,0.12)', color: '#92400E' }}>
+                  {product.accion === 'ACTUALIZAR' ? 'ACTUALIZAR' : 'MANTENER'}
+                </span>
+              )}
+              {estadoCodigo === 'libre' && (
+                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full"
+                  style={{ background: 'rgba(25,142,123,0.12)', color: '#198E7B' }}>
+                  NUEVO
+                </span>
+              )}
             </div>
           </div>
 

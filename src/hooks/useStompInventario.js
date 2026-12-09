@@ -2,7 +2,8 @@
 import { useEffect, useRef } from 'react'
 import { Client } from '@stomp/stompjs'
 
-const SPRING_WS = process.env.NEXT_PUBLIC_SPRING_WS_URL ?? 'http://localhost:8085/ws'
+const _springBase = process.env.NEXT_PUBLIC_API_TRANSACCIONAL_URL ?? 'http://localhost:8085'
+const SPRING_WS = process.env.NEXT_PUBLIC_SPRING_WS_URL ?? `${_springBase}/ws`
 
 /**
  * Se suscribe a /topic/inventario/{tiendaId} vía STOMP+SockJS.

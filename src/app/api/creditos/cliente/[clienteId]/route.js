@@ -14,7 +14,6 @@ export async function GET(_request, { params }) {
           { method: "GET" },
           "spring",
         );
-        console.log("Result. : ", result)
         return NextResponse.json(result?.data ?? result)
     } catch (err) {
         return NextResponse.json({ error: true, message: err.message }, { status: 500 })

@@ -1,5 +1,6 @@
 'use client';
-import { Search, X, ImageIcon } from 'lucide-react';
+import { Search, X, ImageIcon, PackagePlus } from 'lucide-react';
+import Link from 'next/link';
 import React, { useCallback, useMemo, useState } from 'react'
 import useInventario from '@/modules/inventary/hooks/useInventario';
 import { useStompInventario } from '@/hooks/useStompInventario'
@@ -348,8 +349,9 @@ export default function PosRigthPanel({ addProducto, tiendaId, reservas = {} }) 
     }, [])
 
     useStompInventario(tiendaId, handleStockUpdate)
-
-    const { loading, productosByTienda : productos, categorias } = useInventario(tiendaId);
+    console.log("Tienda Id : ", tiendaId)
+    const { loading, productosByTienda: productos, categorias } = useInventario(tiendaId);
+    console.log("Productos : ",productos)
 
     const productosFiltrados = useMemo(() => {
         const termino = normalizar(search.trim());
@@ -452,17 +454,42 @@ export default function PosRigthPanel({ addProducto, tiendaId, reservas = {} }) 
             <SwitcherLoader loading={loading}>
                 <div className="flex-1 overflow-y-auto p-4">
                     {productosFiltrados.length === 0 ? (
-                        <div
-                            className="flex flex-col items-center gap-2 py-20"
-                            style={{ color: "rgba(31,47,87,0.3)" }}
-                        >
-                            <Search size={28} />
-                            <p className="text-sm font-medium">
-                                {search
-                                    ? `Sin resultados para "${search}"`
-                                    : 'No hay productos en esta categoría'}
-                            </p>
-                        </div>
+                        search || selectedCategory ? (
+                            <div
+                                className="flex flex-col items-center gap-2 py-20"
+                                style={{ color: "rgba(31,47,87,0.3)" }}
+                            >
+                                <Search size={28} />
+                                <p className="text-sm font-medium">
+                                    {search ? `Sin resultados para "${search}"` : 'No hay productos en esta categoría'}
+                                </p>
+                            </div>
+                        ) : (
+                            <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
+                                <div
+                                    className="w-16 h-16 rounded-2xl flex items-center justify-center"
+                                    style={{ background: 'rgba(57,96,169,0.08)' }}
+                                >
+                                    <PackagePlus size={28} style={{ color: '#3960A9' }} />
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                    <p className="text-sm font-bold" style={{ color: '#1F2F57' }}>
+                                        No hay productos en esta tienda
+                                    </p>
+                                    <p className="text-xs" style={{ color: 'rgba(31,47,87,0.45)' }}>
+                                        Agrega productos al inventario para poder venderlos aquí
+                                    </p>
+                                </div>
+                                <Link
+                                    href="/dashboard/inventario/productos"
+                                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-opacity hover:opacity-80"
+                                    style={{ background: '#3960A9', color: '#fff' }}
+                                >
+                                    <PackagePlus size={14} />
+                                    Ir a agregar productos
+                                </Link>
+                            </div>
+                        )
                     ) : (
                         <div
                             className="grid gap-2"

@@ -43,22 +43,20 @@ export default function StepperProduct2({
   const pathname = usePathname();
 
   const {
-    reference,
-    setReference,
-    form,
-    change,
-    set,
-    productos,
-    deleteProducto,
+    reference,    setReference,
+    form,         change,       set,
+    productos,    deleteProducto,
     categorias,
+    sistemasTalla,
     loading,
-    shake,
-    priceRef,
-    stock,
-    missingPrice,
-    submit,
-    confirmar,
+    shake,        priceRef,
+    stock,        missingPrice,
+    submit,       confirmar,
     regenerarCodigo,
+    estadoCodigo,
+    accion,       setAccion,
+    handleNombreChange,
+    handleCodigoChange,
   } = useStepper2({ almacenSeleccionado, handlePayload });
 
   const ordinal = productos.length + 1;
@@ -253,7 +251,7 @@ export default function StepperProduct2({
                   <Field label="Nombre del producto *">
                     <IconInput
                       value={form.nombre}
-                      onChange={(e) => change("nombre", e.target.value)}
+                      onChange={(e) => handleNombreChange(e.target.value)}
                       placeholder="Ej. Zapatilla Nike Air Force"
                     />
                   </Field>
@@ -261,10 +259,28 @@ export default function StepperProduct2({
                   <div className="flex items-end gap-3">
                     <div className="flex-1 min-w-0">
                       <Field label="Código *">
-                        <IconInput
-                          value={form.codigo}
-                          onChange={(e) => change("codigo", e.target.value)}
-                        />
+                        <div className="relative">
+                          <IconInput
+                            value={form.codigo}
+                            onChange={(e) => handleCodigoChange(e.target.value)}
+                          />
+                          {/* Badge de verificación */}
+                          {estadoCodigo === 'verificando' && (
+                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold animate-pulse" style={{ color: 'rgba(31,47,87,0.4)' }}>
+                              verificando…
+                            </span>
+                          )}
+                          {estadoCodigo === 'libre' && (
+                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold" style={{ color: '#198E7B' }}>
+                              ✓ Libre
+                            </span>
+                          )}
+                          {estadoCodigo === 'existe' && (
+                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold" style={{ color: '#D97706' }}>
+                              ⚠ Ya existe
+                            </span>
+                          )}
+                        </div>
                       </Field>
                     </div>
                     <button
@@ -282,6 +298,46 @@ export default function StepperProduct2({
                       Regenerar
                     </button>
                   </div>
+
+                  {/* Aviso cuando el código ya existe */}
+                  {estadoCodigo === 'existe' && (
+                    <div
+                      className="rounded-xl px-4 py-3 flex items-start gap-3"
+                      style={{ background: 'rgba(217,119,6,0.08)', border: '1px solid rgba(217,119,6,0.25)' }}
+                    >
+                      <span className="text-base shrink-0 mt-0.5">⚠️</span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold" style={{ color: '#92400E' }}>
+                          Ya existe un producto con este código
+                        </p>
+                        <p className="text-xs mt-0.5 mb-2" style={{ color: 'rgba(146,64,14,0.7)' }}>
+                          ¿Qué quieres hacer al confirmar el lote?
+                        </p>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setAccion('RETORNAR')}
+                            className="flex-1 py-1.5 rounded-lg text-xs font-bold transition-all"
+                            style={accion === 'RETORNAR'
+                              ? { background: '#1F2F57', color: '#fff' }
+                              : { background: 'rgba(31,47,87,0.07)', color: '#1F2F57', border: '1px solid rgba(31,47,87,0.18)' }}
+                          >
+                            Mantener existente
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setAccion('ACTUALIZAR')}
+                            className="flex-1 py-1.5 rounded-lg text-xs font-bold transition-all"
+                            style={accion === 'ACTUALIZAR'
+                              ? { background: '#D97706', color: '#fff' }
+                              : { background: 'rgba(217,119,6,0.07)', color: '#92400E', border: '1px solid rgba(217,119,6,0.3)' }}
+                          >
+                            Actualizar datos
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <Field label="Categoría *">
                     <SwitcherLoader loading={loading}>
@@ -385,6 +441,7 @@ export default function StepperProduct2({
                 <SeccionVariantes
                   key={form.codigo}
                   categoriaId={form.categoria}
+                  sistemasTallaExterno={sistemasTalla}
                   onVariantesChange={({ variantes, tieneVariantes, sistemaTallaId }) => {
                     change("variantes", variantes);
                     change("tiene_variantes", tieneVariantes);

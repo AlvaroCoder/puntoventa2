@@ -47,11 +47,12 @@ const inputBase = [
 ].join(" ");
 
 
-export default function SeccionVariantes({ setVariantes, onVariantesChange, categoriaId }) {
+export default function SeccionVariantes({ setVariantes, onVariantesChange, categoriaId, sistemasTallaExterno }) {
     const [tieneVariantes, setTieneVariantes] = useState(true);
-    const [sistemas, setSistemas] = useState([TALLA_UNICA]);
-    const [sistemaActual, setSistemaActual] = useState(TALLA_UNICA);
-    const [tallasDisponibles, setTallasDisponibles] = useState(TALLA_UNICA.tallas);
+    // Inicializa con los sistemas externos si llegan antes del primer render
+    const [sistemas, setSistemas] = useState(() => sistemasTallaExterno?.length ? sistemasTallaExterno : [TALLA_UNICA]);
+    const [sistemaActual, setSistemaActual] = useState(() => (sistemasTallaExterno?.length ? sistemasTallaExterno[0] : TALLA_UNICA));
+    const [tallasDisponibles, setTallasDisponibles] = useState(() => normalizeTallas(sistemasTallaExterno?.length ? (sistemasTallaExterno[0].tallas ?? []) : TALLA_UNICA.tallas));
     const [loadingSistemas, setLoadingSistemas] = useState(false);
 
     const [tallasSeleccionadas, setTallas] = useState([]);
@@ -72,22 +73,39 @@ export default function SeccionVariantes({ setVariantes, onVariantesChange, cate
         onVariantesChange?.({ variantes, tieneVariantes: tieneVar, sistemaTallaId: tieneVar ? (sistemaId ?? null) : null });
     };
 
-    // Cargar sistemas cuando cambia la categoría
+    // Cuando llegan sistemas externos (empresa-wide) y no hay categoría seleccionada, usarlos
+    useEffect(() => {
+        if (!sistemasTallaExterno?.length) return
+        // Solo actualizar si aún estamos con el fallback TALLA_UNICA
+        setSistemas(prev => (prev.length === 1 && prev[0].id === null) ? sistemasTallaExterno : prev)
+        setSistemaActual(prev => prev.id === null ? sistemasTallaExterno[0] : prev)
+        setTallasDisponibles(prev => (prev.length === 1 && prev[0] === 'Único')
+            ? normalizeTallas(sistemasTallaExterno[0].tallas ?? [])
+            : prev
+        )
+    }, [sistemasTallaExterno]) // eslint-disable-line react-hooks/exhaustive-deps
+
+    // Cargar sistemas por categoría cuando el usuario elige una
     useEffect(() => {
         setTallas([]);
         setMatrix({});
         setShowCT(false);
 
         if (!categoriaId) {
-            setSistemas([TALLA_UNICA]);
-            setSistemaActual(TALLA_UNICA);
-            setTallasDisponibles(TALLA_UNICA.tallas);
+            // Volver a los sistemas externos si existen, si no TALLA_UNICA
+            const base = sistemasTallaExterno?.length ? sistemasTallaExterno : [TALLA_UNICA]
+            setSistemas(base);
+            const primero = base[0]
+            setSistemaActual(primero);
+            setTallasDisponibles(normalizeTallas(primero.tallas ?? []));
             return;
         }
 
         setLoadingSistemas(true);
         inventarioService.getSistemasTalla(categoriaId).then(data => {
-            const list = data.length > 0 ? data : [TALLA_UNICA];
+            // Si la categoría tiene sistemas propios úsalos; si no, usar empresa-wide o TALLA_UNICA
+            const fallback = sistemasTallaExterno?.length ? sistemasTallaExterno : [TALLA_UNICA]
+            const list = data.length > 0 ? data : fallback;
             setSistemas(list);
             const primero = list[0];
             setSistemaActual(primero);
@@ -96,7 +114,7 @@ export default function SeccionVariantes({ setVariantes, onVariantesChange, cate
             const { tieneVariantes: tv, coloresSeleccionados: cs } = stateRef.current;
             emit([], cs, {}, primero.id ?? null, tv);
         }).finally(() => setLoadingSistemas(false));
-    }, [categoriaId]);
+    }, [categoriaId]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const handleTieneVariantes = (v) => {
         setTieneVariantes(v);

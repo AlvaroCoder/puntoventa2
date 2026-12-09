@@ -170,4 +170,29 @@ export const inventarioService = {
     return json?.data ?? json
   },
 
+  async getSistemasTallaEmpresa() {
+    const response = await fetch('/api/sistemas-talla', { method: 'GET' })
+    if (!response.ok) return []
+    const data = await response.json().catch(() => [])
+    return Array.isArray(data) ? data : []
+  },
+
+  async verificarCodigo(codigo) {
+    if (!codigo?.trim()) return false
+    const response = await fetch(`/api/producto/verificar-codigo?codigo=${encodeURIComponent(codigo)}`)
+    if (!response.ok) return false
+    const data = await response.json().catch(() => ({ existe: false }))
+    return data?.existe === true
+  },
+
+  async createProductoLote(productos = [], accion = 'RETORNAR') {
+    const response = await fetch(`/api/producto/lote?accion=${accion}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(productos),
+    })
+    if (!response.ok) throw new Error('Error al procesar el lote')
+    return response.json()
+  },
+
 };

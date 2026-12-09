@@ -1,55 +1,20 @@
 'use client'
 import React, { useState, useEffect, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import {
-  ArrowLeft, TrendingUp, Hash, Banknote,
-  Printer, Lock, AlertCircle, CheckCircle, ChevronRight,
-} from 'lucide-react'
-import { getSesionActual, cerrarCaja } from '@/Connections/caja'
+import { Printer, Lock, AlertTriangle, CheckCircle } from 'lucide-react'
+import { cerrarCaja } from '@/Connections/caja'
+import { ventasService } from '@/modules/ventas/service/ventas.service'
 import { useAuth } from '@/Context/AuthContext'
 import { toast } from 'react-toastify'
 
 const fmt = v =>
   new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(v ?? 0)
 
-function MetricCard({ label, value, sub, icon: Icon, color }) {
+function StatCard({ label, value, valueColor }) {
   return (
-    <div className="bg-white rounded-xl p-4 flex flex-col gap-3" style={{ border: '0.5px solid rgba(31,47,87,0.1)' }}>
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] font-medium uppercase tracking-wide" style={{ color: 'rgba(31,47,87,0.4)' }}>
-          {label}
-        </span>
-        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: `${color}18` }}>
-          <Icon size={13} style={{ color }} />
-        </div>
-      </div>
-      <div>
-        <p className="text-2xl font-bold" style={{ color: '#1F2F57' }}>{value}</p>
-        {sub && <p className="text-[11px] mt-0.5" style={{ color: 'rgba(31,47,87,0.4)' }}>{sub}</p>}
-      </div>
-    </div>
-  )
-}
-
-function RowPago({ label, value, isTotal }) {
-  return (
-    <div
-      className={`flex items-center justify-between py-2.5 px-3 ${isTotal ? 'rounded-lg' : ''}`}
-      style={
-        isTotal
-          ? { background: 'rgba(31,47,87,0.04)' }
-          : { borderBottom: '0.5px solid rgba(31,47,87,0.07)' }
-      }
-    >
-      <span
-        className={`text-sm ${isTotal ? 'font-bold' : 'font-medium'}`}
-        style={{ color: isTotal ? '#1F2F57' : 'rgba(31,47,87,0.65)' }}
-      >
-        {label}
-      </span>
-      <span className={`text-sm ${isTotal ? 'font-bold' : ''}`} style={{ color: '#1F2F57' }}>
-        {fmt(value)}
-      </span>
+    <div className="bg-white rounded-2xl px-6 py-5 flex flex-col gap-2" style={{ border: '0.5px solid rgba(31,47,87,0.1)' }}>
+      <span className="text-sm" style={{ color: 'rgba(31,47,87,0.5)' }}>{label}</span>
+      <p className="text-3xl font-bold" style={{ color: valueColor ?? '#1F2F57' }}>{value}</p>
     </div>
   )
 }
@@ -62,7 +27,6 @@ export default function PageCerrarCaja() {
   const sesionIdParam = Number(searchParams.get('sesionId'))
 
   const [sesion, setSesion] = useState(null)
-  const [loading, setLoading] = useState(true)
   const [cerrando, setCerrando] = useState(false)
   const [montoCierre, setMontoCierre] = useState('')
   const [observaciones, setObservaciones] = useState('')
@@ -70,29 +34,51 @@ export default function PageCerrarCaja() {
   useEffect(() => {
     async function load() {
       try {
-        setLoading(true)
-        const res = await getSesionActual(cajaId)
-        setSesion(res.data)
+        const data = await ventasService.getSesionDetalle(sesionIdParam);
+        console.log('Sesion detalle:', data)
+        if (data) setSesion(data)
       } catch {
         toast.error('Error al cargar la sesión')
-      } finally {
-        setLoading(false)
       }
     }
-    if (cajaId) load()
-  }, [cajaId])
+    if (sesionIdParam) load()
+  }, [sesionIdParam])
 
-  const montoApertura = Number(sesion?.montoApertura ?? 0)
-  const totalVentas = Number(sesion?.totalVentas ?? 0)
-  const numTransacciones = Number(sesion?.numTransacciones ?? 0)
-  const ventasEfectivo = Number(sesion?.ventasEfectivo ?? 0)
-  const ventasYape = Number(sesion?.ventasYape ?? 0)
-  const ventasTarjeta = Number(sesion?.ventasTarjeta ?? 0)
-  const totalGeneral = ventasEfectivo + ventasYape + ventasTarjeta
+  // Campos reales del endpoint GET /api/cajas/sesiones/{sesionId}
+  const dp = sesion?.desglosePago ?? {}
+  const montoApertura    = Number(sesion?.montoApertura ?? 0)
+  const totalVentas      = Number(sesion?.totalVentasDia ?? 0)
+  const ventasEfectivo   = Number(dp.efectivo?.monto ?? sesion?.totalVentasEfectivo ?? 0)
+  const ventasYape       = Number(dp.digital?.monto  ?? sesion?.totalVentasDigital  ?? 0)
+  const ventasTarjeta    = Number(dp.tarjeta?.monto  ?? sesion?.totalVentasTarjeta  ?? 0)
+  const ventasMixto      = Number(dp.mixto?.monto    ?? 0)
+  const ventasCredito    = Number(dp.credito?.monto  ?? 0)
+
+  const txEfectivo = dp.efectivo?.transacciones ?? null
+  const txYape     = dp.digital?.transacciones  ?? null
+  const txTarjeta  = dp.tarjeta?.transacciones  ?? null
+  const txMixto    = dp.mixto?.transacciones    ?? null
+  const txCredito  = dp.credito?.transacciones  ?? null
+
+  // Total de transacciones: suma del desglose si existe, si no viene en la sesión
+  const numTransacciones = sesion
+    ? Object.values(dp).reduce((s, m) => s + (m?.transacciones ?? 0), 0) || Number(sesion?.totalTransacciones ?? 0)
+    : 0
+
+  const metodos = [
+    { label: 'Efectivo',    monto: ventasEfectivo, tx: txEfectivo },
+    { label: 'Yape / Plin', monto: ventasYape,     tx: txYape     },
+    { label: 'Tarjeta',     monto: ventasTarjeta,  tx: txTarjeta  },
+    ...(ventasMixto  > 0 || txMixto  ? [{ label: 'Mixto',   monto: ventasMixto,   tx: txMixto   }] : []),
+    ...(ventasCredito > 0 || txCredito ? [{ label: 'Crédito', monto: ventasCredito, tx: txCredito }] : []),
+  ]
+
+  const totalGeneral = ventasEfectivo + ventasYape + ventasTarjeta + ventasMixto + ventasCredito
 
   const efectivoEsperado = montoApertura + ventasEfectivo
-  const montoCierreNum = parseFloat(montoCierre) || 0
-  const diferencia = montoCierre !== '' ? montoCierreNum - efectivoEsperado : null
+  const montoCierreNum   = parseFloat(montoCierre) || 0
+  const diferencia       = montoCierre !== '' ? montoCierreNum - efectivoEsperado : null
+  const hayDiferencia    = diferencia !== null && diferencia !== 0
 
   const sesionId = sesionIdParam || sesion?.id
 
@@ -101,15 +87,13 @@ export default function PageCerrarCaja() {
     if (Array.isArray(sesion.fechaApertura)) {
       const [y, m, d, h = 0, min = 0] = sesion.fechaApertura
       return new Date(y, m - 1, d, h, min).toLocaleTimeString('es-PE', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
+        hour: '2-digit', minute: '2-digit', hour12: false,
       })
     }
     return '-'
   }, [sesion?.fechaApertura])
 
-  const cajaNombre = sesion?.cajaNombre ?? (cajaId ? `Caja #${cajaId}` : '—')
+  const cajaNombre   = sesion?.cajaNombre ?? (cajaId ? `Caja #${cajaId}` : '—')
   const cajeroNombre = sesion?.cajeroNombre ?? sesion?.trabajadorNombre ?? '-'
 
   const handleCerrar = async () => {
@@ -120,9 +104,9 @@ export default function PageCerrarCaja() {
     setCerrando(true)
     try {
       await cerrarCaja(sesionId, {
-        trabajadorId: user?.trabajador_id,
+        trabajadorId:   user?.trabajador_id,
         montoCierreReal: montoCierreNum,
-        observaciones: observaciones || null,
+        observaciones:  observaciones || null,
       })
       toast.success('Caja cerrada correctamente')
       router.push('/dashboard/ventas')
@@ -133,220 +117,321 @@ export default function PageCerrarCaja() {
     }
   }
 
+  /* ══════════════════════════════════════════════════════════════════════════ */
   return (
     <div
-      className="min-h-[calc(100vh-4rem)] flex flex-col"
-      style={{ background: '#E1E7F0' }}
+      className="h-screen flex flex-col overflow-hidden"
+      style={{ background: "#E1E7F0" }}
     >
-      {/* Scrollable content area */}
-      <div className="flex-1 p-6 pb-4 flex flex-col gap-5">
+      <div className="flex-1 overflow-y-auto px-6 pt-6 flex flex-col gap-5 max-w-6xl w-full mx-auto">
         {/* Header */}
         <div>
-          <button
-            onClick={() => router.back()}
-            className="flex items-center gap-1.5 text-xs font-medium mb-2 hover:opacity-70 transition-opacity"
-            style={{ color: 'rgba(31,47,87,0.5)' }}
-          >
-            <ArrowLeft size={13} />
-            Volver
-          </button>
-          <h1 className="text-xl font-bold" style={{ color: '#1F2F57' }}>
+          <h1 className="text-2xl font-extrabold" style={{ color: "#1F2F57" }}>
             Cierre de caja
           </h1>
-          <p className="text-xs mt-0.5" style={{ color: 'rgba(31,47,87,0.5)' }}>
-            {cajaNombre} · abierta hoy {fechaAperturaStr} por {cajeroNombre} · cuenta el efectivo y confirma.
+          <p className="text-sm mt-1" style={{ color: "rgba(31,47,87,0.5)" }}>
+            {cajaNombre} · abierta hoy {fechaAperturaStr} por {cajeroNombre} ·
+            cuenta el efectivo y confirma.
           </p>
         </div>
 
         {/* Metric cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <MetricCard
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <StatCard
             label="Ventas del turno"
             value={fmt(totalVentas)}
-            sub={`${numTransacciones} transacciones`}
-            icon={TrendingUp}
-            color="#198E7B"
+            valueColor="#198E7B"
           />
-          <MetricCard
-            label="Transacciones"
-            value={numTransacciones}
-            icon={Hash}
-            color="#3960A9"
-          />
-          <MetricCard
-            label="Efectivo de apertura"
-            value={fmt(montoApertura)}
-            icon={Banknote}
-            color="#FF821E"
-          />
+          <StatCard label="Transacciones" value={numTransacciones} />
+          <StatCard label="Efectivo de apertura" value={fmt(montoApertura)} />
         </div>
 
-        {/* Two columns */}
-        <div className="flex flex-col lg:flex-row gap-5 items-start">
-          {/* Left: Ventas por método */}
+        {/* Two-column body */}
+        <div className="flex flex-col md:flex-row gap-5 items-start">
+          {/* ── Left: Ventas por método ── */}
           <div
-            className="flex-1 min-w-0 bg-white rounded-xl overflow-hidden"
-            style={{ border: '0.5px solid rgba(31,47,87,0.1)' }}
+            className="flex-1  bg-white rounded-2xl overflow-hidden"
+            style={{ border: "0.5px solid rgba(31,47,87,0.1)" }}
           >
-            <div className="px-4 pt-4 pb-3">
-              <h2 className="text-sm font-bold" style={{ color: '#1F2F57' }}>
+            <div className="px-6 py-4">
+              <h2 className="text-base font-bold" style={{ color: "#1F2F57" }}>
                 Ventas por método de pago
               </h2>
-              <p className="text-[11px] mt-0.5" style={{ color: 'rgba(31,47,87,0.4)' }}>
-                Resumen del turno actual
-              </p>
             </div>
-            <div className="mx-4" style={{ borderTop: '0.5px solid rgba(31,47,87,0.08)' }} />
-            <div className="p-3 flex flex-col gap-0">
-              <RowPago label="Efectivo" value={ventasEfectivo} />
-              <RowPago label="Yape / Plin" value={ventasYape} />
-              <RowPago label="Tarjeta" value={ventasTarjeta} />
-              <div className="mt-2">
-                <RowPago label="Total" value={totalGeneral} isTotal />
+
+            {/* Table header */}
+            <div
+              className="grid px-6 py-2.5"
+              style={{
+                gridTemplateColumns: "1fr auto auto",
+                borderTop: "0.5px solid rgba(31,47,87,0.08)",
+                borderBottom: "0.5px solid rgba(31,47,87,0.08)",
+                background: "rgba(31,47,87,0.02)",
+              }}
+            >
+              <span
+                className="text-xs font-semibold"
+                style={{ color: "rgba(31,47,87,0.45)" }}
+              >
+                Método
+              </span>
+              <span
+                className="text-xs font-semibold w-28 text-center"
+                style={{ color: "rgba(31,47,87,0.45)" }}
+              >
+                Transacciones
+              </span>
+              <span
+                className="text-xs font-semibold w-28 text-right"
+                style={{ color: "rgba(31,47,87,0.45)" }}
+              >
+                Monto
+              </span>
+            </div>
+
+            {/* Table rows */}
+            {metodos.map((m, i) => (
+              <div
+                key={m.label}
+                className="grid px-6 py-3.5"
+                style={{
+                  gridTemplateColumns: "1fr auto auto",
+                  borderBottom:
+                    i < metodos.length - 1
+                      ? "0.5px solid rgba(31,47,87,0.07)"
+                      : "none",
+                }}
+              >
+                <span className="text-sm" style={{ color: "#1F2F57" }}>
+                  {m.label}
+                </span>
+                <span
+                  className="text-sm w-28 text-center"
+                  style={{ color: "rgba(31,47,87,0.65)" }}
+                >
+                  {m.tx ?? "—"}
+                </span>
+                <span
+                  className="text-sm w-28 text-right font-medium"
+                  style={{ color: "#1F2F57" }}
+                >
+                  {fmt(m.monto)}
+                </span>
               </div>
+            ))}
+
+            {/* Total row */}
+            <div
+              className="grid px-6 py-4"
+              style={{
+                gridTemplateColumns: "1fr auto auto",
+                borderTop: "0.5px solid rgba(31,47,87,0.1)",
+                background: "rgba(31,47,87,0.02)",
+              }}
+            >
+              <span className="text-sm font-bold" style={{ color: "#1F2F57" }}>
+                Total
+              </span>
+              <span
+                className="text-sm font-bold w-28 text-center"
+                style={{ color: "#1F2F57" }}
+              >
+                {numTransacciones}
+              </span>
+              <span
+                className="text-sm font-bold w-28 text-right"
+                style={{ color: "#1F2F57" }}
+              >
+                {fmt(totalGeneral)}
+              </span>
             </div>
           </div>
 
-          {/* Right: Arqueo */}
+          {/* ── Right: Arqueo ── */}
           <div
-            className="w-full lg:w-96 bg-white rounded-xl overflow-hidden"
-            style={{ border: '0.5px solid rgba(31,47,87,0.1)' }}
+            className="w-80 bg-white rounded-2xl overflow-hidden"
+            style={{ border: "0.5px solid rgba(31,47,87,0.1)" }}
           >
-            <div className="px-4 pt-4 pb-3">
-              <h2 className="text-sm font-bold" style={{ color: '#1F2F57' }}>
+            <div className="px-5 py-4">
+              <h2 className="text-base font-bold" style={{ color: "#1F2F57" }}>
                 Arqueo de efectivo
               </h2>
-              <p className="text-[11px] mt-0.5" style={{ color: 'rgba(31,47,87,0.4)' }}>
-                Verifica el efectivo en caja
-              </p>
             </div>
-            <div className="mx-4" style={{ borderTop: '0.5px solid rgba(31,47,87,0.08)' }} />
 
-            <div className="p-4 flex flex-col gap-5">
-              {/* Calculation rows */}
-              <div className="flex flex-col gap-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs" style={{ color: 'rgba(31,47,87,0.5)' }}>Apertura</span>
-                  <span className="text-xs font-medium" style={{ color: '#1F2F57' }}>{fmt(montoApertura)}</span>
+            <div
+              className="px-5 pb-5 flex flex-col gap-4"
+              style={{ borderTop: "0.5px solid rgba(31,47,87,0.08)" }}
+            >
+              {/* Cálculo */}
+              <div className="flex flex-col gap-2.5 pt-4">
+                <div className="flex justify-between">
+                  <span
+                    className="text-sm"
+                    style={{ color: "rgba(31,47,87,0.6)" }}
+                  >
+                    Apertura
+                  </span>
+                  <span className="text-sm" style={{ color: "#1F2F57" }}>
+                    {fmt(montoApertura)}
+                  </span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-xs" style={{ color: 'rgba(31,47,87,0.5)' }}>+ Ventas en efectivo</span>
-                  <span className="text-xs font-medium" style={{ color: '#1F2F57' }}>{fmt(ventasEfectivo)}</span>
+                <div className="flex justify-between">
+                  <span
+                    className="text-sm"
+                    style={{ color: "rgba(31,47,87,0.6)" }}
+                  >
+                    + Ventas en efectivo
+                  </span>
+                  <span className="text-sm" style={{ color: "#1F2F57" }}>
+                    {fmt(ventasEfectivo)}
+                  </span>
                 </div>
-                <div className="h-px" style={{ background: 'rgba(31,47,87,0.1)' }} />
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-bold" style={{ color: '#1F2F57' }}>Efectivo esperado</span>
-                  <span className="text-sm font-bold" style={{ color: '#1F2F57' }}>{fmt(efectivoEsperado)}</span>
+                <div
+                  className="flex justify-between pt-2"
+                  style={{ borderTop: "0.5px solid rgba(31,47,87,0.1)" }}
+                >
+                  <span
+                    className="text-sm font-bold"
+                    style={{ color: "#1F2F57" }}
+                  >
+                    Efectivo esperado
+                  </span>
+                  <span
+                    className="text-sm font-bold"
+                    style={{ color: "#1F2F57" }}
+                  >
+                    {fmt(efectivoEsperado)}
+                  </span>
                 </div>
               </div>
+
+              {/* Label */}
+              <p className="text-sm font-semibold" style={{ color: "#1F2F57" }}>
+                ¿Cuánto efectivo hay en caja?
+              </p>
 
               {/* Input */}
-              <div className="flex flex-col gap-1.5">
-                <label
-                  className="text-[11px] font-semibold uppercase tracking-wide"
-                  style={{ color: 'rgba(31,47,87,0.5)' }}
+              <div
+                className="flex items-center rounded-xl overflow-hidden"
+                style={{ border: "2px solid #1F2F57" }}
+              >
+                <span
+                  className="px-4 py-3 text-base font-bold select-none"
+                  style={{
+                    color: "rgba(31,47,87,0.4)",
+                    borderRight: "1px solid rgba(31,47,87,0.12)",
+                  }}
                 >
-                  ¿Cuánto efectivo hay en caja?
-                </label>
-                <div className="relative">
-                  <span
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold"
-                    style={{ color: 'rgba(31,47,87,0.4)' }}
-                  >
-                    S/
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={montoCierre}
-                    onChange={e => setMontoCierre(e.target.value)}
-                    placeholder="0.00"
-                    className="w-full h-12 pl-10 pr-4 rounded-xl text-lg font-semibold outline-none transition-all"
-                    style={{
-                      border: '1.5px solid rgba(31,47,87,0.18)',
-                      color: '#1F2F57',
-                      background: '#fff',
-                    }}
-                    onFocus={e => {
-                      e.target.style.borderColor = '#3960A9'
-                      e.target.style.boxShadow = '0 0 0 3px rgba(57,96,169,0.1)'
-                    }}
-                    onBlur={e => {
-                      e.target.style.borderColor = 'rgba(31,47,87,0.18)'
-                      e.target.style.boxShadow = 'none'
-                    }}
-                  />
-                </div>
-                <button
-                  className="text-left text-xs font-medium flex items-center gap-0.5 hover:opacity-70 transition-opacity"
-                  style={{ color: '#3960A9' }}
-                >
-                  Contar por billetes y monedas
-                  <ChevronRight size={11} />
-                </button>
+                  S/
+                </span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={montoCierre}
+                  onChange={(e) => setMontoCierre(e.target.value)}
+                  placeholder="0.00"
+                  className="flex-1 px-4 py-3 text-xl font-bold outline-none bg-white"
+                  style={{ color: "#1F2F57" }}
+                />
               </div>
 
-              {/* Difference indicator */}
+              {/* Link */}
+              <button
+                className="text-left text-xs font-semibold -mt-2 hover:opacity-70 transition-opacity"
+                style={{ color: "#3960A9" }}
+              >
+                Contar por billetes y monedas
+              </button>
+
+              {/* Diferencia */}
               {diferencia !== null && (
                 <div
-                  className="flex items-center justify-between p-3 rounded-xl"
-                  style={{
-                    background: diferencia >= 0 ? 'rgba(25,142,123,0.08)' : 'rgba(239,68,68,0.08)',
-                    border: `1px solid ${diferencia >= 0 ? 'rgba(25,142,123,0.2)' : 'rgba(239,68,68,0.2)'}`,
-                  }}
+                  className="flex items-center justify-between px-4 py-3 rounded-xl"
+                  style={
+                    diferencia === 0
+                      ? {
+                          background: "rgba(25,142,123,0.08)",
+                          border: "1px solid rgba(25,142,123,0.2)",
+                        }
+                      : diferencia > 0
+                        ? {
+                            background: "rgba(57,96,169,0.07)",
+                            border: "1px solid rgba(57,96,169,0.2)",
+                          }
+                        : {
+                            background: "rgba(245,166,35,0.1)",
+                            border: "1px solid rgba(245,166,35,0.3)",
+                          }
+                  }
                 >
                   <div className="flex items-center gap-2">
                     {diferencia >= 0 ? (
-                      <CheckCircle size={14} style={{ color: '#198E7B' }} />
+                      <CheckCircle
+                        size={15}
+                        style={{
+                          color: diferencia === 0 ? "#198E7B" : "#3960A9",
+                        }}
+                      />
                     ) : (
-                      <AlertCircle size={14} style={{ color: '#EF4444' }} />
+                      <AlertTriangle size={15} style={{ color: "#E8A020" }} />
                     )}
                     <span
-                      className="text-xs font-semibold"
-                      style={{ color: diferencia >= 0 ? '#198E7B' : '#EF4444' }}
+                      className="text-sm font-bold"
+                      style={{
+                        color:
+                          diferencia > 0
+                            ? "#3960A9"
+                            : diferencia < 0
+                              ? "#E8A020"
+                              : "#198E7B",
+                      }}
                     >
-                      {diferencia > 0 ? 'Sobrante' : diferencia < 0 ? 'Faltante' : 'Sin diferencia'}
+                      {diferencia > 0
+                        ? "Sobrante"
+                        : diferencia < 0
+                          ? "Faltante"
+                          : "Sin diferencia"}
                     </span>
                   </div>
                   <span
                     className="text-sm font-bold"
-                    style={{ color: diferencia >= 0 ? '#198E7B' : '#EF4444' }}
+                    style={{
+                      color:
+                        diferencia > 0
+                          ? "#3960A9"
+                          : diferencia < 0
+                            ? "#E8A020"
+                            : "#198E7B",
+                    }}
                   >
-                    {diferencia === 0 ? '—' : fmt(Math.abs(diferencia))}
+                    {diferencia === 0
+                      ? "—"
+                      : `${diferencia < 0 ? "– " : "+ "}${fmt(Math.abs(diferencia))}`}
                   </span>
                 </div>
               )}
 
-              {/* Observations */}
+              {/* Observaciones */}
               <div className="flex flex-col gap-1.5">
                 <label
-                  className="text-[11px] font-semibold uppercase tracking-wide"
-                  style={{ color: 'rgba(31,47,87,0.5)' }}
+                  className="text-xs font-medium"
+                  style={{ color: "rgba(31,47,87,0.6)" }}
                 >
-                  Observaciones{' '}
-                  <span style={{ color: 'rgba(31,47,87,0.3)', fontWeight: 400, textTransform: 'none' }}>
-                    (opcional)
-                  </span>
+                  Observación
+                  {hayDiferencia
+                    ? " (obligatoria si hay diferencia)"
+                    : " (opcional)"}
                 </label>
                 <textarea
                   value={observaciones}
-                  onChange={e => setObservaciones(e.target.value)}
-                  placeholder="Ej: Billete falso encontrado, diferencia justificada..."
+                  onChange={(e) => setObservaciones(e.target.value)}
+                  placeholder="Ej. se dio vuelto de más en una venta"
                   rows={3}
-                  className="w-full px-3.5 py-3 rounded-xl text-sm outline-none resize-none transition-all"
+                  className="w-full px-3.5 py-3 rounded-xl text-sm outline-none resize-none"
                   style={{
-                    border: '1px solid rgba(31,47,87,0.18)',
-                    color: '#1F2F57',
-                    background: '#fff',
-                  }}
-                  onFocus={e => {
-                    e.target.style.borderColor = '#3960A9'
-                    e.target.style.boxShadow = '0 0 0 3px rgba(57,96,169,0.1)'
-                  }}
-                  onBlur={e => {
-                    e.target.style.borderColor = 'rgba(31,47,87,0.18)'
-                    e.target.style.boxShadow = 'none'
+                    border: `1px solid ${hayDiferencia && !observaciones.trim() ? "rgba(232,160,32,0.5)" : "rgba(31,47,87,0.18)"}`,
+                    color: "#1F2F57",
                   }}
                 />
               </div>
@@ -355,42 +440,48 @@ export default function PageCerrarCaja() {
         </div>
       </div>
 
-      {/* Bottom action bar */}
+      {/* ── Bottom bar fija ── */}
       <div
-        className="px-6 py-3 flex items-center justify-between gap-3"
+        className="px-6 py-4 flex items-center justify-between gap-3"
         style={{
-          background: '#fff',
-          borderTop: '0.5px solid rgba(31,47,87,0.1)',
-          boxShadow: '0 -4px 24px rgba(31,47,87,0.07)',
+          background: "#fff",
+          borderTop: "0.5px solid rgba(31,47,87,0.1)",
+          boxShadow: "0 -4px 24px rgba(31,47,87,0.06)",
         }}
       >
         <button
-          onClick={() => router.push(`/dashboard/ventas/caja/pos?cajaId=${cajaId}`)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all hover:opacity-80"
-          style={{ border: '1px solid rgba(31,47,87,0.2)', color: '#1F2F57' }}
+          onClick={() =>
+            router.push(`/dashboard/ventas/caja/pos?cajaId=${cajaId}`)
+          }
+          className="px-5 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-50"
+          style={{ border: "1px solid rgba(31,47,87,0.2)", color: "#1F2F57" }}
         >
           Seguir vendiendo
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <button
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all hover:opacity-80"
-            style={{ border: '1px solid rgba(31,47,87,0.2)', color: '#1F2F57' }}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-50"
+            style={{ border: "1px solid rgba(31,47,87,0.2)", color: "#1F2F57" }}
           >
             <Printer size={14} />
             Imprimir reporte
           </button>
           <button
             onClick={handleCerrar}
-            disabled={cerrando || !montoCierre}
+            disabled={
+              cerrando ||
+              !montoCierre ||
+              (hayDiferencia && !observaciones.trim())
+            }
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
-            style={{ background: '#1F2F57' }}
+            style={{ background: "#1F2F57" }}
           >
             <Lock size={14} />
-            {cerrando ? 'Cerrando...' : 'Cerrar caja'}
+            {cerrando ? "Cerrando..." : "Cerrar caja"}
           </button>
         </div>
       </div>
     </div>
-  )
+  );
 }

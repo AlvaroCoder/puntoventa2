@@ -1,5 +1,5 @@
-const BASE_URL_SPRING = process.env.NEXT_PUBLIC_BASE_URL_2 ?? 'http://localhost:8085'
-const BASE_URL_EXPRESS = process.env.NEXT_PUBLIC_BASE_URL_1 ?? 'http://localhost:3030'
+const BASE_URL_SPRING = process.env.NEXT_PUBLIC_API_TRANSACCIONAL_URL ?? 'http://localhost:8085'
+const BASE_URL_EXPRESS = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3030'
 
 const BASE_CAJA = BASE_URL_SPRING + '/api/cajas';
 const BASE_CAJA_2 = BASE_URL_EXPRESS + '/api/caja'

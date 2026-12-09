@@ -43,6 +43,13 @@ export const ventasService = {
         if (!response.ok) throw new Error('Error al obtener ventas')
         return response.json()
     },
+    async getSesionDetalle(sesionId) {
+        if (!sesionId) return null
+        const response = await fetch(`/api/caja/sesion/${sesionId}`, { method: 'GET' })
+        if (!response.ok) return null
+        const data = await response.json().catch(() => null)
+        return data?.data ?? data
+    },
     async getResumenVentas({ fechaInicio, fechaFin, tiendaId } = {}) {
         const p = new URLSearchParams()
         if (tiendaId) p.set('tiendaId', tiendaId)

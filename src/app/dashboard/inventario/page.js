@@ -25,8 +25,10 @@ function DonutChart({ data, total, centerLabel }) {
     const fraction = total > 0 ? d.value / total : 0
     const dash   = Math.max(0, fraction * circumference - gap)
     const offset = circumference - cum
+    // Ángulo del punto medio del segmento (en radianes, origen arriba por el rotate -90)
+    const midAngleRad = ((cum / circumference + fraction / 2) * 360 - 90) * Math.PI / 180
     cum += fraction * circumference
-    return { ...d, dash, offset }
+    return { ...d, dash, offset, fraction, midAngleRad }
   })
   return (
     <svg width={180} height={180} viewBox="0 0 180 180" className="shrink-0">
@@ -40,6 +42,18 @@ function DonutChart({ data, total, centerLabel }) {
           transform="rotate(-90 90 90)"
         />
       ))}
+      {/* Porcentaje sobre cada segmento — solo si es suficientemente grande */}
+      {segments.map((seg, i) => {
+        if (seg.fraction < 0.08) return null
+        const lx = cx + r * Math.cos(seg.midAngleRad)
+        const ly = cy + r * Math.sin(seg.midAngleRad)
+        return (
+          <text key={`pct-${i}`} x={lx} y={ly} textAnchor="middle" dominantBaseline="middle"
+            fontSize={9} fontWeight="700" fill="white" opacity={0.88}>
+            {Math.round(seg.fraction * 100)}%
+          </text>
+        )
+      })}
       <text x={cx} y={cy - 5} textAnchor="middle" fontWeight="800" fontSize="26" fill={C.navy}>{total}</text>
       <text x={cx} y={cy + 14} textAnchor="middle" fontSize="11" fill={C.texto}>{centerLabel}</text>
     </svg>
@@ -111,6 +125,18 @@ function GroupedVBar({ items }) {
           <g key={i}>
             <rect x={xE} y={PAD_T + chartH - hE} width={barW} height={hE} rx={3} fill={C.teal} />
             <rect x={xS} y={PAD_T + chartH - hS} width={barW} height={hS} rx={3} fill={C.azul} />
+            {item.entradas > 0 && (
+              <text x={xE + barW / 2} y={PAD_T + chartH - hE - 3}
+                textAnchor="middle" fontSize={8} fontWeight="600" fill={C.teal} opacity={0.7}>
+                {item.entradas}
+              </text>
+            )}
+            {item.salidas > 0 && (
+              <text x={xS + barW / 2} y={PAD_T + chartH - hS - 3}
+                textAnchor="middle" fontSize={8} fontWeight="600" fill={C.azul} opacity={0.7}>
+                {item.salidas}
+              </text>
+            )}
             <text x={colX} y={PAD_T + chartH + 14} textAnchor="middle" fontSize={10} fontWeight="600" fill={C.navy}>{label}</text>
           </g>
         )
@@ -191,11 +217,9 @@ export default function PageInventarioResumen() {
 
   const { data: topRaw, loading: loadingTop } =
     useFetchAnalytics(() => inventarioService.getTopProductos(tid, 30), [tid])
-
   const { data: movRaw, loading: loadingMov } =
     useFetchAnalytics(() => inventarioService.getMovimientosSemanales(tid, 8), [tid])
 
-  // ── Derivaciones ─────────────────────────────────────────────────────────
   const estadoTotal = estadoRaw?.total ?? 0
   const estadoData  = [
     { label: 'Saludable', value: estadoRaw?.saludable ?? 0, color: C.saludable },
@@ -225,7 +249,6 @@ export default function PageInventarioResumen() {
   return (
     <div className="p-6 flex flex-col gap-5 bg-[#E1E7F0] min-h-screen">
 
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold" style={{ color: C.navy }}>Resumen de inventario</h1>
@@ -243,10 +266,8 @@ export default function PageInventarioResumen() {
         </div>
       </div>
 
-      {/* Grid 2×2 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
-        {/* ── 1. Estado del inventario ─────────────────────────────────────── */}
         <Card
           title="Estado del inventario"
           subtitle="Distribución actual de stock: saludable, bajo y agotado"
@@ -284,7 +305,6 @@ export default function PageInventarioResumen() {
           )}
         </Card>
 
-        {/* ── 2. Top productos más vendidos ────────────────────────────────── */}
         <Card
           title="Top productos vendidos"
           subtitle="Los 5 más vendidos en los últimos 30 días"
@@ -309,7 +329,6 @@ export default function PageInventarioResumen() {
           )}
         </Card>
 
-        {/* ── 3. Valor del inventario por categoría ────────────────────────── */}
         <Card
           title="Valor por categoría"
           subtitle="Distribución del stock valorizado por categoría"
@@ -345,7 +364,6 @@ export default function PageInventarioResumen() {
           )}
         </Card>
 
-        {/* ── 4. Movimientos semanales ─────────────────────────────────────── */}
         <Card
           title="Movimientos semanales"
           subtitle="Entradas y salidas de stock — últimas 8 semanas"

@@ -96,13 +96,13 @@ function POSContent() {
         setLoading(true)
         const response = await getSesionActual(cajaId)
         if (response.ok) {
-          const data = response.data
-          setCajaSesion(data)
+          const data = response.data;
+            setCajaSesion(data)
         } else {
           console.error('Error fetching current session:', response.statusText)
         }
       } catch (error) {
-        console.error('Error fetching current session:', error)
+        console.error('Error al obtener sesión de caja:', error)
       } finally {
         setLoading(false)
       }
@@ -156,12 +156,17 @@ function POSContent() {
     sessionStorage.setItem(
       'pos_cart',
       JSON.stringify({
-        carrito: carritoActual,
+        carrito:      carritoActual,
         cajaSesionId: cajaSesion?.id,
-        tiendaId:     cajaSesion?.tienda_id,
+        tiendaId:     cajaSesion?.tiendaId,
         trabajadorId: user?.trabajador_id,
         empresaId:    user?.empresa_id,
         cliente,
+        // Datos para el ticket impreso
+        tiendaNombre:     cajaSesion?.tiendaNombre ?? null,
+        empresaNombre:    cajaSesion?.empresaNombre ?? cajaSesion?.empresaRazonSocial ?? null,
+        empresaRuc:       cajaSesion?.empresaRuc ?? cajaSesion?.ruc ?? null,
+        empresaDireccion: cajaSesion?.empresaDireccion ?? cajaSesion?.tiendaDireccion ?? cajaSesion?.direccion ?? null,
       })
     )
     router.push(`/dashboard/ventas/caja/pos/payment?cajaId=${cajaId}`)
@@ -285,7 +290,7 @@ function POSContent() {
 
           <PosRigthPanel
             addProducto={addProducto}
-            tiendaId={cajaSesion?.tienda_id}
+            tiendaId={cajaSesion?.tiendaId}
             reservas={reservas}
           />
 

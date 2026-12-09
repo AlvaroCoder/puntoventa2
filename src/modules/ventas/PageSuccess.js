@@ -131,6 +131,10 @@ export default function PageSuccess() {
     opGravada  = 0,
     igv        = 0,
     nroComprobante,
+    tiendaNombre,
+    empresaNombre,
+    empresaRuc,
+    empresaDireccion,
   } = ventaData
 
   const isFactura     = tipoComprobante === 'FACTURA'
@@ -323,14 +327,18 @@ export default function PageSuccess() {
                 className="text-center font-bold mb-0.5"
                 style={{ fontSize: 12, color: '#1F2F57' }}
               >
-                MI EMPRESA S.A.C.
+                {empresaNombre ?? 'Mi Empresa'}
               </p>
-              <p className="text-center" style={{ fontSize: 10, color: 'rgba(31,47,87,0.6)' }}>
-                RUC: 20123456789
-              </p>
-              <p className="text-center" style={{ fontSize: 10, color: 'rgba(31,47,87,0.6)' }}>
-                Av. Principal 123 - Lima
-              </p>
+              {empresaRuc && (
+                <p className="text-center" style={{ fontSize: 10, color: 'rgba(31,47,87,0.6)' }}>
+                  RUC: {empresaRuc}
+                </p>
+              )}
+              {(empresaDireccion ?? tiendaNombre) && (
+                <p className="text-center" style={{ fontSize: 10, color: 'rgba(31,47,87,0.6)' }}>
+                  {empresaDireccion ?? tiendaNombre}
+                </p>
+              )}
 
               <TkDash />
 

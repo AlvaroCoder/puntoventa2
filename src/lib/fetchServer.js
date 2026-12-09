@@ -1,7 +1,7 @@
 
 import { getSession } from "@/lib/authentication";
 
-const BASE_URL_SPRING = process.env.BASE_URL_SPRING ?? "http://localhost:8085";
+const BASE_URL_SPRING = process.env.NEXT_PUBLIC_API_TRANSACCIONAL_URL ?? "http://localhost:8085";
 const BASE_URL_NODE = process.env.BASE_URL_NODE ?? "http://localhost:3030";
 
 export async function fetchServer(

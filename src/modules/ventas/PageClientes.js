@@ -72,7 +72,7 @@ export default function PageClientes({
             />
           </div>
 
-          <AppButton variant="negative" handleClick={() => setShowImport(true)}>
+          <AppButton variant="negative" onClick={() => setShowImport(true)}>
             <Import size={14} />
             <span> Importar Excel</span>
           </AppButton>

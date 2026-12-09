@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/Context/AuthContext";
 import { toast } from "react-toastify";
@@ -18,7 +18,7 @@ function generarCodigo(nombre) {
     return `${prefix}${num}`;
 }
 
-export default function Page() {
+function PageContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const returnTo = searchParams.get("returnTo") || "/dashboard/inventario/categoria";
@@ -90,3 +90,5 @@ export default function Page() {
         />
     );
 }
+
+export default function Page() { return <Suspense><PageContent /></Suspense> }

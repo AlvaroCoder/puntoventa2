@@ -1,12 +1,13 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import useProductoDetalle from '@/modules/inventary/hooks/useProductoDetalle';
 import PageProductoDetalle from '@/modules/inventary/PageProductoDetalle';
 
-export default function Page() {
+function PageContent() {
   const { id } = useParams();
-  const { tiendaId } = useSearchParams();
+  const searchParams = useSearchParams();
+  const tiendaId = searchParams.get('tiendaId');
   const router = useRouter();
 
   const { producto, loading, error } = useProductoDetalle(id, tiendaId);
@@ -50,4 +51,8 @@ export default function Page() {
       handleEditar={handleEditar}
     />
   );
+}
+
+export default function Page() {
+  return <Suspense><PageContent /></Suspense>
 }
