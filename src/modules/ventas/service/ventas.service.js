@@ -1,4 +1,17 @@
 export const ventasService = {
+    async getCajas(params = {}) {
+        const qs = new URLSearchParams(params).toString()
+        const response = await fetch(`/api/caja${qs ? '?' + qs : ''}`, { method: 'GET' })
+        if (!response.ok) throw new Error('Error al obtener cajas')
+        return response.json()
+    },
+    async getSesionesActivas(tiendaId) {
+        const qs = tiendaId ? `?tiendaId=${tiendaId}` : ''
+        const response = await fetch(`/api/caja/sesiones-activas${qs}`, { method: 'GET' })
+        if (!response.ok) return []
+        const raw = await response.json()
+        return Array.isArray(raw) ? raw : (raw?.data ?? raw?.content ?? [])
+    },
     async getMovimientosByCaja(cajaId) {
         const response = await fetch('/api/caja/movimientos?cajaId=' + cajaId, {
            method : 'GET'

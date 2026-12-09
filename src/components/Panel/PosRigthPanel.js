@@ -1,11 +1,11 @@
 'use client';
 import { Search, X, ImageIcon } from 'lucide-react';
 import React, { useCallback, useMemo, useState } from 'react'
-import SwitcherLoader from '../Navigation/SwitcherLoader';
 import useInventario from '@/modules/inventary/hooks/useInventario';
 import { useStompInventario } from '@/hooks/useStompInventario'
 import { toast } from 'react-toastify'
 import Image from 'next/image';
+import SwitcherLoader from '@/shared/components/SwitcherLoader';
 
 const fmt = v => new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN" }).format(v ?? 0);
 

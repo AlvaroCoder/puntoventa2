@@ -1,17 +1,23 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Plus, LayoutGrid } from 'lucide-react'
+import { Plus, LayoutGrid, Store } from 'lucide-react'
 import { AnimatePresence } from 'framer-motion'
 import { useAuth } from '@/Context/AuthContext'
-import { getAllCajas } from '@/Connections/caja'
+import { ventasService } from '@/modules/ventas/service/ventas.service'
 import CajaCard from '@/components/Cards/CajaCard'
 import { Title } from '@/shared/components/Title'
 import { toast } from 'react-toastify'
+import { inventarioService } from '@/modules/inventary/service/inventario.service'
+
+const NAVY = '#1F2F57'
 
 function normalizarCaja(caja) {
-    const estado = caja.estado ?? 'CERRADA'
-    const base   = { id: caja.id, nombre: caja.nombre, codigo: caja.codigo, estado }
+    const sesionAbierta = caja.sesionAbierta ?? false
+    const estado        = caja.estado?.toUpperCase() ?? (sesionAbierta ? 'ABIERTA' : 'CERRADA')
+    const tiendaId      = caja.tiendaId ?? caja.tienda_id ?? null
+    const tiendaNombre  = caja.tiendaNombre ?? null
+    const base          = { id: caja.id, nombre: caja.nombre, codigo: caja.codigo, estado, tiendaId, tiendaNombre, sesionAbierta }
 
     if (estado === 'ABIERTA') return {
         ...base,
@@ -53,9 +59,11 @@ function SkeletonCard() {
 }
 
 export default function PageCaja() {
-    const { user }  = useAuth()
-    const [cajas,   setCajas]   = useState([])
-    const [loading, setLoading] = useState(true)
+    const { user }     = useAuth()
+    const [cajas,      setCajas]      = useState([])
+    const [tiendas,    setTiendas]    = useState([])
+    const [tiendaFiltro, setTiendaFiltro] = useState(null)
+    const [loading,    setLoading]    = useState(true)
 
     useEffect(() => {
         if (!user?.empresa_id) return
@@ -64,12 +72,17 @@ export default function PageCaja() {
         async function fetchData() {
             setLoading(true)
             try {
-                const res = await getAllCajas();                
-                const data = res?.data?.data ?? res?.data ?? []
-                const list = Array.isArray(data) ? data : []
-                if (!cancelado) setCajas(list.map(normalizarCaja))
-            } catch (err) {
-                console.error('Error cargando cajas:', err)
+                const [rawCajas, rawTiendas] = await Promise.all([
+                    ventasService.getCajas(),
+                    inventarioService.getTiendas()
+                ])
+                const dataCajas   = Array.isArray(rawCajas)   ? rawCajas   : (rawCajas?.data   ?? rawCajas?.content   ?? [])
+                const dataTiendas = Array.isArray(rawTiendas) ? rawTiendas : (rawTiendas?.data ?? rawTiendas?.content ?? [])
+                if (!cancelado) {
+                    setCajas(dataCajas.map(normalizarCaja))
+                    setTiendas(dataTiendas)
+                }
+            } catch {
                 if (!cancelado) toast.error('Error al cargar las cajas')
             } finally {
                 if (!cancelado) setLoading(false)
@@ -79,6 +92,10 @@ export default function PageCaja() {
         fetchData()
         return () => { cancelado = true }
     }, [user?.empresa_id])
+
+    const cajasFiltradas = useMemo(() =>
+        tiendaFiltro ? cajas.filter(c => String(c.tiendaId) === String(tiendaFiltro)) : cajas
+    , [cajas, tiendaFiltro])
 
     return (
         <div className="p-6 flex flex-col gap-6 bg-[#E1E7F0] min-h-full">
@@ -100,11 +117,41 @@ export default function PageCaja() {
                 </Link>
             </div>
 
+            {/* Filtro por tienda */}
+            {!loading && tiendas.length > 1 && (
+                <div className="flex flex-wrap gap-2.5">
+                    {/* Todas */}
+                    <button
+                        onClick={() => setTiendaFiltro(null)}
+                        className="flex items-center gap-2.5 px-4 py-3 rounded-xl text-left transition-all"
+                        style={tiendaFiltro === null
+                            ? { background: NAVY, border: `1.5px solid ${NAVY}` }
+                            : { background: '#fff', border: `1.5px solid rgba(31,47,87,0.12)` }
+                        }>
+                        <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                            style={{ background: tiendaFiltro === null ? 'rgba(255,255,255,0.15)' : 'rgba(31,47,87,0.07)' }}>
+                            <LayoutGrid size={13} style={{ color: tiendaFiltro === null ? '#fff' : `${NAVY}60` }} />
+                        </div>
+                        <div>
+                            <p className="text-xs font-bold leading-tight"
+                                style={{ color: tiendaFiltro === null ? '#fff' : NAVY }}>
+                                Todas
+                            </p>
+                            <p className="text-[10px] mt-0.5"
+                                style={{ color: tiendaFiltro === null ? 'rgba(255,255,255,0.65)' : 'rgba(31,47,87,0.45)' }}>
+                                {cajas.length} {cajas.length === 1 ? 'caja' : 'cajas'}
+                            </p>
+                        </div>
+                    </button>
+
+                </div>
+            )}
+
             {loading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
                 </div>
-            ) : cajas.length === 0 ? (
+            ) : cajasFiltradas.length === 0 ? (
                 <div
                     className="bg-white rounded-xl flex flex-col items-center gap-3 py-20 text-center"
                     style={{ border: '0.5px solid rgba(31,47,87,0.1)' }}
@@ -116,21 +163,23 @@ export default function PageCaja() {
                         <LayoutGrid size={26} style={{ color: 'rgba(31,47,87,0.25)' }} />
                     </div>
                     <p className="text-sm font-semibold" style={{ color: 'rgba(31,47,87,0.4)' }}>
-                        No hay cajas registradas
+                        {tiendaFiltro ? 'Esta tienda no tiene cajas registradas' : 'No hay cajas registradas'}
                     </p>
-                    <Link
-                        href="/dashboard/ventas/caja/create"
-                        className="text-xs font-semibold mt-1 transition-opacity hover:opacity-70"
-                        style={{ color: '#3960A9' }}
-                    >
-                        + Crear la primera caja
-                    </Link>
+                    {!tiendaFiltro && (
+                        <Link
+                            href="/dashboard/ventas/caja/create"
+                            className="text-xs font-semibold mt-1 transition-opacity hover:opacity-70"
+                            style={{ color: '#3960A9' }}
+                        >
+                            + Crear la primera caja
+                        </Link>
+                    )}
                 </div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <AnimatePresence mode="popLayout">
-                        {cajas.map(caja => (
-                            <CajaCard key={caja.id} caja={caja} />
+                        {cajasFiltradas.map(caja => (
+                            <CajaCard key={caja.id} caja={caja} tiendaNombre={caja.tiendaNombre} />
                         ))}
                     </AnimatePresence>
                 </div>

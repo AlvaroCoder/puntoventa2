@@ -4,7 +4,7 @@ import { CAJA_ENDPOINTS } from '../EndpointsRouter';
 const ENDPOINTS = CAJA_ENDPOINTS;
 
 export async function getAllCajas() {
-    return fetchWithAuth(ENDPOINTS.getCajas())
+    return fetchWithAuth(ENDPOINTS.getAllCajas(), {}, 'spring')
 }
 
 export async function getCajaByTienda(tiendaId) {
@@ -24,7 +24,9 @@ export async function getCajaById(cajaId) {
 }
 
 export async function getSesionActual(cajaId) {
-    return fetchWithAuth(ENDPOINTS.getSesionActual(cajaId), {})
+    const response = await fetch(`/api/caja/${cajaId}/sesion`)
+    const json = await response.json().catch(() => null)
+    return { ok: response.ok, status: response.status, data: json?.data ?? json }
 }
 
 export async function getSesionesActivas(tiendaId) { 

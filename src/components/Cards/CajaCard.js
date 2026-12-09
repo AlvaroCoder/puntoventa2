@@ -3,9 +3,9 @@ import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from "framer-motion";
 import {
-    User, Clock, TrendingUp, ShoppingBag, LockOpen, X,
+    User, Clock, TrendingUp, ShoppingBag, LockOpen, X, ArrowRight, Store,
 } from "lucide-react";
-import { getSesionActual, abrirCaja } from '@/Connections/caja';
+import { abrirCaja } from '@/Connections/caja';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/Context/AuthContext';
 import { getTrabajadoresByEmpresa } from '@/Connections/trabajadores';
@@ -56,31 +56,17 @@ function InfoRow({ icon, label, value, valueStyle }) {
     );
 }
 
-export default function CajaCard({ caja }) {
+export default function CajaCard({ caja, tiendaNombre }) {
     const { user } = useAuth();
     const router   = useRouter()
 
-    const [session, setSession] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const estado = caja.estado?.toUpperCase() ?? (caja.sesionAbierta ? 'ABIERTA' : 'CERRADA')
+
     const [showAbrirDialog, setShowAbrirDialog] = useState(false);
     const [montoApertura,   setMontoApertura]   = useState('');
-    const [abriendo, setAbriendo] = useState(false);
-    const [trabajadores, setTrabajadores] = useState([]);
-    const [trabajadorId, setTrabajadorId] = useState(null);
-
-    useEffect(() => {
-        async function fetchSession() {
-            try {
-                setLoading(true);
-                const response = await getSesionActual(caja?.id);
-                setSession(response.data);
-            } catch {
-            } finally {
-                setLoading(false);
-            }
-        }
-        fetchSession();
-    }, [caja]);
+    const [abriendo,        setAbriendo]        = useState(false);
+    const [trabajadores,    setTrabajadores]    = useState([]);
+    const [trabajadorId,    setTrabajadorId]    = useState(null);
 
     useEffect(() => {
         if (!user?.empresa_id || !user?.esAdmin) return;
@@ -94,7 +80,6 @@ export default function CajaCard({ caja }) {
         fetchTrabajadores();
     }, [user?.empresa_id, user?.esAdmin]);
 
-    const estado = session?.estado?.toUpperCase() ?? 'CERRADA'
     const cfg = ESTADO_CONFIG[estado] ?? ESTADO_CONFIG.CERRADA;
 
     const handleCardClick = () => {
@@ -126,7 +111,7 @@ export default function CajaCard({ caja }) {
 
     return (
         <>
-            <SwitcherLoader loading={loading}>
+            <SwitcherLoader loading={false}>
                 <motion.div
                     layout
                     initial={{ opacity: 0, y: 8 }}
@@ -151,9 +136,21 @@ export default function CajaCard({ caja }) {
                                 {cfg.label}
                             </span>
                         </div>
-                        <p className="text-[11px] mt-0.5 font-mono" style={{ color: "rgba(31,47,87,0.35)" }}>
-                            {caja.codigo}
-                        </p>
+                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                            <p className="text-[11px] font-mono" style={{ color: "rgba(31,47,87,0.35)" }}>
+                                {caja.codigo}
+                            </p>
+                            {tiendaNombre && (
+                                <>
+                                    <span style={{ color: "rgba(31,47,87,0.2)" }}>·</span>
+                                    <span className="flex items-center gap-1 text-[10px] font-medium"
+                                        style={{ color: "rgba(31,47,87,0.45)" }}>
+                                        <Store size={9} />
+                                        {tiendaNombre}
+                                    </span>
+                                </>
+                            )}
+                        </div>
                     </div>
 
                     <div className="mx-4" style={{ borderTop: "0.5px solid rgba(31,47,87,0.08)" }} />
@@ -161,16 +158,20 @@ export default function CajaCard({ caja }) {
                     <div className="px-4 py-3 flex flex-col gap-2 flex-1">
                         {estado === "ABIERTA" && (
                             <>
-                                <InfoRow icon={<User size={11} />}      label="Cajero"     value={caja.cajero} />
-                                <InfoRow icon={<Clock size={11} />}     label="Desde"      value={caja.hora_apertura} />
+                                <InfoRow icon={<User size={11} />}
+                                    label="Cajero"
+                                    value={caja.cajero ?? '—'} />
+                                <InfoRow icon={<Clock size={11} />}
+                                    label="Desde"
+                                    value={caja.hora_apertura ?? '—'} />
                                 <InfoRow
                                     icon={<TrendingUp size={11} />}
                                     label="Ventas hoy"
-                                    value={fmt(caja.ventas_hoy)}
+                                    value={fmt(caja.ventas_hoy ?? 0)}
                                     valueStyle={{ color: "#198E7B", fontWeight: 700 }}
                                 />
                                 <p className="text-[10px] text-right mt-0.5" style={{ color: "rgba(31,47,87,0.35)" }}>
-                                    {caja.num_ventas} transacciones
+                                    {caja.num_ventas ?? 0} transacciones
                                 </p>
                             </>
                         )}
@@ -192,11 +193,36 @@ export default function CajaCard({ caja }) {
                             <>
                                 <InfoRow icon={<Clock size={11} />} label="Último cierre" value={caja.ultimo_cierre} />
                                 <InfoRow icon={<User size={11} />}  label="Cajero"        value={caja.ultimo_cajero} />
-                                <div className="mt-2 flex items-center gap-1 text-xs font-semibold" style={{ color: "#3960A9" }}>
-                                    <LockOpen size={12} />
-                                    Abrir para operar
-                                </div>
                             </>
+                        )}
+                    </div>
+
+                    {/* CTA button */}
+                    <div className="px-4 pb-4" onClick={e => e.stopPropagation()}>
+                        {estado === 'ABIERTA' ? (
+                            <button
+                                onClick={() => router.push(`/dashboard/ventas/caja/pos?cajaId=${caja.id}`)}
+                                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-bold text-white transition-opacity hover:opacity-90"
+                                style={{ background: '#1EB3B2' }}>
+                                <ArrowRight size={13} />
+                                Continuar venta
+                            </button>
+                        ) : estado === 'TRASPASO' ? (
+                            <button
+                                onClick={() => router.push(`/dashboard/ventas/caja/pos?cajaId=${caja.id}`)}
+                                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-bold text-white transition-opacity hover:opacity-90"
+                                style={{ background: '#FF821E' }}>
+                                <ArrowRight size={13} />
+                                Ir a caja
+                            </button>
+                        ) : (
+                            <button
+                                onClick={() => { setTrabajadorId(user?.trabajador_id ?? null); setMontoApertura(''); setShowAbrirDialog(true) }}
+                                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-bold transition-opacity hover:opacity-90"
+                                style={{ background: 'rgba(57,96,169,0.08)', color: '#3960A9', border: '1px solid rgba(57,96,169,0.2)' }}>
+                                <LockOpen size={13} />
+                                Abrir caja
+                            </button>
                         )}
                     </div>
                 </motion.div>

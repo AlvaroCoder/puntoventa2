@@ -9,13 +9,14 @@ const BASE_VARIANTES = BASE_URL_SPRING + '/api/variantes';
 const BASE_CATEGORIA = BASE_URL_SPRING + "/api/v1/categorias";
 const BASE_IMAGES = BASE_URL_SPRING + '/api/imagenes';
 export const CAJA_ENDPOINTS = {
+  getAllCajas: () => BASE_CAJA,
   getCajas: () => `${BASE_CAJA_2}`,
   getAllCajasByTienda: (tiendaId) => `${BASE_CAJA}?tiendaId=${tiendaId}`,
   getCajaByTienda: (tiendaId, idCaja) =>`${BASE_CAJA}/${idCaja}?tiendaId=${tiendaId}`,
   createCaja: () => BASE_CAJA,
   updateCaja: (cajaId, tiendaId) =>
     `${BASE_CAJA}/${cajaId}?tiendaId=${tiendaId}`,
-  getSesionActual: (cajaId) => `${BASE_CAJA_2}/${cajaId}/sesion`,
+  getSesionActual: (cajaId) => `${BASE_CAJA}/${cajaId}/sesiones/activa`,
   getSesionesByCaja: (cajaId) => `${BASE_CAJA}/sesiones?cajaId=${cajaId}`,
   abrirCaja: (sesionId) => `${BASE_CAJA}/sesiones/${sesionId}/abrir`,
   cerrarCaja: (sesionId) => `${BASE_CAJA}/sesiones/${sesionId}/cerrar`,

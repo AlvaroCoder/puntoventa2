@@ -29,7 +29,13 @@ function esDeUnDiaAnterior(fechaArray) {
 
 export default function PageVentas({ tiendas = [], loading = false, metrics = {}, cajaSesiones = null }) {
   const router = useRouter()
-  const [tiendaFiltro, setTiendaFiltro] = useState(tiendas[0]?.id)
+  const [tiendaFiltro, setTiendaFiltro] = useState(null)
+
+  useEffect(() => {
+    if (tiendas.length > 0 && !tiendaFiltro) {
+      setTiendaFiltro(String(tiendas[0].id))
+    }
+  }, [tiendas]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const {
     totalVentasHoy = 0,

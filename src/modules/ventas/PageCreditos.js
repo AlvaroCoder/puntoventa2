@@ -59,7 +59,7 @@ const creditosService = {
             body: JSON.stringify({ monto: parseFloat(monto), metodoPago, observacion }),
         })
         const data = await r.json().catch(() => ({}))
-        if (!r.ok) throw new Error(data?.message || 'Error al registrar el pago')
+        if (!r.ok || data?.error) throw new Error(data?.message || 'Error al registrar el pago')
         return data?.data ?? data
     },
 }

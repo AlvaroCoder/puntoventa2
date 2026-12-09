@@ -1,8 +1,8 @@
 import { getClientesByEmpresa } from '@/Connections/clientes';
 import { useAuth } from '@/Context/AuthContext';
+import SwitcherLoader from '@/shared/components/SwitcherLoader';
 import { Search, X } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react'
-import SwitcherLoader from '../Navigation/SwitcherLoader';
 
 export default function PosPanelClients({
     setShowClienteModal = () => { },
