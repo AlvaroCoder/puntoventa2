@@ -17,115 +17,223 @@ function WhatsAppIcon({ size = 22 }) {
   )
 }
 
+/* Sparkline helper — defined outside to avoid re-creation on render */
+function Sparkline({ points = [12, 18, 15, 24, 22, 30, 28, 36, 34, 46] }) {
+  const W = 130, H = 70
+  const max = Math.max(...points), min = Math.min(...points)
+  const xy = points.map((v, i) => [
+    (i / (points.length - 1)) * W,
+    H - 6 - ((v - min) / (max - min || 1)) * (H - 14),
+  ])
+  const d = xy.reduce((acc, [x, y], i, a) => {
+    if (i === 0) return `M${x},${y}`
+    const [x0, y0] = a[i - 2] ?? a[i - 1]
+    const [x1, y1] = a[i - 1]
+    const [x3, y3] = a[i + 1] ?? [x, y]
+    const c1 = [x1 + (x - x0) / 6, y1 + (y - y0) / 6]
+    const c2 = [x  - (x3 - x1) / 6, y - (y3 - y1) / 6]
+    return `${acc} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${x},${y}`
+  }, '')
+  return (
+    <svg style={{ position: 'absolute', right: 16, top: 22, width: 100, height: 54, pointerEvents: 'none' }}
+      viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="pvGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#3b6fd8" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#3b6fd8" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${d} L${W},${H} L0,${H} Z`} fill="url(#pvGrad)" />
+      <path d={d} fill="none" stroke="#2f5fc9" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+const MODULES = [
+  { key: 'inventario',  title: 'Inventario',     sub: 'Productos y stock por talla',    img: '/assets/Iconos/icon-inventario.png',   chips: ['Productos', 'Ingresar stock', 'Reportes'], badge: null },
+  { key: 'venta',       title: 'Punto de venta', sub: 'Cajas, ventas y clientes',       img: '/assets/Iconos/icon-punto-venta.png',  chips: ['Vender', 'Cajas', 'Créditos'],             badge: null },
+  { key: 'logistica',   title: 'Logística',       sub: 'Compras y mercadería que llega', img: '/assets/Iconos/icon-logistica.png',    chips: ['Órdenes de compra', 'Recibir'],            badge: null },
+  { key: 'personal',    title: 'Personal',        sub: 'Empleados, roles y accesos',     img: '/assets/Iconos/icon-personal.png',     chips: ['Empleados', 'Roles', 'Solicitudes'],       badge: 'Solicitudes' },
+]
+
 function AppPreview() {
-  const weekBars = [38, 52, 44, 68, 80, 60, 95]
-  const cajas = [
-    { name: 'Caja Stack Impo', sub: 'Rosa · S/ 659.30', badge: 'Abierta' },
-    { name: 'Caja Alvaro', sub: 'Pedro · S/ 210.00', badge: 'Abierta' },
-  ]
+  /* ── estilos reutilizables ── */
+  const card = { background: '#fff', borderRadius: 16, boxShadow: '0 4px 20px rgba(28,54,110,0.08)', border: '1px solid rgba(227,233,243,0.7)' }
+  const kpiIcon = (bg, color) => ({ flexShrink: 0, width: 42, height: 42, display: 'grid', placeItems: 'center', borderRadius: 11, background: bg, color })
+
   return (
     <div className="rounded-t-2xl overflow-hidden" style={{ boxShadow: '0 -8px 60px rgba(30,179,178,0.14)', border: '1px solid rgba(255,255,255,0.12)', borderBottom: 'none' }}>
-      {/* App TopBar */}
-      <div className="flex items-center px-4 gap-3" style={{ background: '#1C2B4A', height: 46, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-        <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0" style={{ background: '#1EB3B2' }}>
-            <span className="text-white font-black" style={{ fontSize: 9 }}>P</span>
-          </div>
-          <span className="text-white font-bold" style={{ fontSize: 11 }}>Punto de Venta <span style={{ color: '#1EB3B2' }}>360</span></span>
-        </div>
-        <div className="flex-1 mx-4 flex items-center gap-2 rounded-md px-3" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', height: 28 }}>
-          <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth={2.5}><circle cx={11} cy={11} r={8}/><path d="m21 21-4.35-4.35"/></svg>
-          <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: 9 }}>Buscar funcionalidad...</span>
-          <span className="ml-auto px-1 rounded text-[7px]" style={{ background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.3)' }}>K</span>
-        </div>
-        <div className="w-6 h-6 rounded-full flex items-center justify-center relative" style={{ background: 'rgba(255,255,255,0.08)' }}>
-          <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth={2}><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full" style={{ background: '#FF6B35' }} />
-        </div>
-        <div className="w-7 h-7 rounded-full flex items-center justify-center font-bold" style={{ background: '#3960A9', fontSize: 8, color: '#fff' }}>AFP</div>
-      </div>
+      <div style={{ zoom: 0.65 }}>
+      <div style={{ background: 'linear-gradient(180deg,#e9eff8 0%,#eef2f9 60%,#f1f4fa 100%)', fontFamily: '"Inter","Segoe UI",system-ui,sans-serif', color: '#12224a', WebkitFontSmoothing: 'antialiased' }}>
 
-      {/* Layout */}
-      <div className="flex" style={{ background: '#E8EDF4' }}>
-        {/* Sidebar */}
-        <div className="shrink-0 flex flex-col py-3" style={{ background: '#fff', width: 110, borderRight: '1px solid rgba(31,47,87,0.07)' }}>
-          {[
-            { label: 'Resumen', active: true },
-            { label: 'Vender' },
-            { label: 'Inventario' },
-            { label: 'Clientes' },
-            { label: 'Reportes' },
-            { label: 'SUNAT' },
-          ].map(item => (
-            <div key={item.label} className="mx-2 px-3 py-2 rounded-lg mb-0.5"
-              style={item.active ? { background: '#1F2F57' } : {}}>
-              <span style={{ fontSize: 9, fontWeight: item.active ? 700 : 500, color: item.active ? '#fff' : 'rgba(31,47,87,0.6)' }}>
-                {item.label}
+        {/* ── TopBar ── */}
+        <header style={{ height: 60, padding: '0 24px', display: 'flex', flexDirection: 'row', justifyContent : 'space-between', alignItems: 'center', gap: 20, background: '#14295a', color: '#fff' }}>
+          {/* Brand */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <svg width={32} height={32} viewBox="0 0 40 40" aria-hidden="true">
+              <circle cx="20" cy="20" r="17" fill="none" stroke="#fff" strokeWidth="3.4" strokeDasharray="88 20" strokeLinecap="round" transform="rotate(130 20 20)" />
+              <path d="M15 31V13h7a6 6 0 0 1 0 12h-4" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span style={{ fontSize: 14, fontWeight: 600, letterSpacing: '-0.01em' }}>
+              Punto de Venta <strong style={{ color: '#2ed3d3', fontWeight: 700 }}>360</strong>
+            </span>
+          </div>
+
+          {/* Search */}
+          <div style={{ height: 40, width : 800, display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px', borderRadius: 11, background: '#fff', color: '#6b7590', fontSize: 13, boxShadow: '0 2px 10px rgba(0,0,0,0.12)' }}>
+            <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span className='flex-1' >Buscar funcionalidad...</span>
+            <div style={{ display: 'flex', gap: 5 }}>
+              {['⌘', 'K'].map(k => (
+                <kbd key={k} style={{ minWidth: 20, height: 20, display: 'grid', placeItems: 'center', fontSize: 10, color: '#8a93a8', border: '1px solid #dfe4ee', borderRadius: 4, background: '#f7f9fc', fontFamily: 'inherit' }}>{k}</kbd>
+              ))}
+            </div>
+          </div>
+
+          {/* Right */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div style={{ position: 'relative', width: 36, height: 36, display: 'grid', placeItems: 'center' }}>
+              <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span style={{ position: 'absolute', top: 6, right: 6, width: 9, height: 9, borderRadius: '50%', background: '#ff8a1f', border: '2px solid #14295a' }} />
+            </div>
+            <div style={{ width: 38, height: 38, borderRadius: '50%', background: '#1b3570', border: '1px solid rgba(255,255,255,0.15)', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700 }}>AFP</div>
+          </div>
+        </header>
+
+        {/* ── Main ── */}
+        <div style={{ padding: '28px 32px 36px' }}>
+
+          {/* Page header */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 32 }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+                <h1 style={{ margin: 0, fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', color: '#12224a' }}>Buenas noches, Empresario</h1>
+                <span style={{ padding: '4px 12px', fontSize: 12, fontWeight: 600, border: '1.5px solid #c9d2e3', borderRadius: 999, background: 'rgba(255,255,255,0.65)' }}>Usuario</span>
+              </div>
+              <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, color: '#5f6b85' }}>
+                Miércoles 9 de diciembre
+                <span style={{ color: '#9aa4b8' }}>·</span>
+                <span style={{ fontWeight: 600, color: '#0fa3a3', display: 'flex', alignItems: 'center', gap: 3 }}>
+                  Tienda Principal
+                  <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button style={{ height: 42, padding: '0 16px', display: 'inline-flex', alignItems: 'center', gap: 7, borderRadius: 11, fontSize: 13, fontWeight: 700, background: '#fff', border: '1px solid #e3e9f3', boxShadow: '0 2px 8px rgba(28,54,110,0.08)', color: '#12224a', cursor: 'default' }}>
+                <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M12 5v14M5 12h14"/></svg>
+                Nuevo producto
+              </button>
+              <button style={{ height: 44, padding: '0 16px', display: 'inline-flex', alignItems: 'center', gap: 8, borderRadius: 11, fontSize: 13, fontWeight: 700, background: '#14295a', color: '#fff', boxShadow: '0 6px 18px rgba(20,41,90,0.28)', cursor: 'default' }}>
+                <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.6l2.4 11.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6"/></svg>
+                Ir a vender
+                <span style={{ padding: '2px 6px', fontSize: 10, fontWeight: 600, borderRadius: 5, background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.22)' }}>F2</span>
+              </button>
+            </div>
+          </div>
+
+          {/* HOY EN TU TIENDA */}
+          <p style={{ margin: '0 0 14px', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', color: '#5d6986', textTransform: 'uppercase' }}>Hoy en tu tienda</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 14, marginBottom: 32 }}>
+
+            {/* Ventas */}
+            <div style={{ ...card, position: 'relative', minHeight: 100, padding: '16px 18px', display: 'flex', alignItems: 'flex-start', gap: 14, overflow: 'hidden' }}>
+              <div style={kpiIcon('#eaf0fc', '#2f5fc9')}>
+                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+              </div>
+              <div>
+                <span style={{ fontSize: 11, color: '#5f6b85' }}>Ventas de hoy</span>
+                <strong style={{ display: 'block', fontSize: 19, fontWeight: 800, letterSpacing: '-0.01em', color: '#12224a', lineHeight: 1.1, marginTop: 2 }}>S/ 12,840.00</strong>
+                <span style={{ fontSize: 11, color: '#12a150', fontWeight: 700 }}>▲ +8.4% vs ayer</span>
+              </div>
+              <Sparkline />
+            </div>
+
+            {/* Caja */}
+            <div style={{ ...card, position: 'relative', minHeight: 100, padding: '16px 18px', display: 'flex', alignItems: 'flex-start', gap: 14 }}>
+              <div style={kpiIcon('#e5f7f6', '#12a5a2')}>
+                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              </div>
+              <div>
+                <span style={{ fontSize: 11, color: '#5f6b85' }}>Tienda PIPO</span>
+                <strong style={{ display: 'block', fontSize: 17, fontWeight: 800, color: '#12224a', marginTop: 2 }}>Caja</strong>
+                <strong style={{ display: 'block', fontSize: 15, fontWeight: 800, color: '#12a150' }}>S/ 3,250.00</strong>
+              </div>
+              <span style={{ position: 'absolute', right: 16, bottom: 14, display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 700, color: '#0fa3a3' }}>
+                Ver estado
+                <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </span>
             </div>
-          ))}
-        </div>
 
-        {/* Content */}
-        <div className="flex-1 p-4" style={{ minHeight: 320 }}>
-          {/* Page header */}
-          <div className="flex items-start justify-between mb-3">
-            <div>
-              <div className="flex items-center gap-2 mb-0.5">
-                <span className="font-black" style={{ fontSize: 14, color: '#1F2F57' }}>Hoy en tus tiendas</span>
+            {/* Por reponer */}
+            <div style={{ ...card, minHeight: 100, padding: '16px 18px', display: 'flex', alignItems: 'flex-start', gap: 14 }}>
+              <div style={kpiIcon('#fff1e6', '#f06a0f')}>
+                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
               </div>
-              <div className="flex items-center gap-2">
-                <span style={{ fontSize: 9, color: 'rgba(31,47,87,0.5)' }}>Todas las tiendas</span>
-                <span className="px-2 py-0.5 rounded text-[8px]" style={{ background: 'rgba(31,47,87,0.07)', color: 'rgba(31,47,87,0.5)' }}>▾</span>
+              <div>
+                <span style={{ fontSize: 11, color: '#5f6b85' }}>Por reponer</span>
+                <strong style={{ display: 'block', fontSize: 17, fontWeight: 800, color: '#12224a', marginTop: 2 }}>15 productos</strong>
+                <span style={{ fontSize: 11, color: '#5f6b85' }}>Stock bajo ({'<'} mínimo)</span>
+              </div>
+            </div>
+
+            {/* SUNAT */}
+            <div style={{ ...card, minHeight: 100, padding: '16px 18px', display: 'flex', alignItems: 'flex-start', gap: 14 }}>
+              <div style={kpiIcon('#fdecee', '#e0313f')}>
+                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9.5 12.5l5 5M14.5 12.5l-5 5"/></svg>
+              </div>
+              <div>
+                <span style={{ fontSize: 11, color: '#5f6b85' }}>SUNAT</span>
+                <strong style={{ display: 'block', fontSize: 17, fontWeight: 800, color: '#e0313f', marginTop: 2 }}>2 alertas</strong>
+                <span style={{ fontSize: 11, color: '#5f6b85' }}>Tickets fuera de plazo</span>
               </div>
             </div>
           </div>
 
-          {/* Stat cards */}
-          <div className="grid grid-cols-4 gap-2 mb-3">
-            {[
-              { label: 'Ventas de hoy', value: 'S/ 659.30', sub: '▲ 29%', subOk: true },
-              { label: 'Transacciones', value: '24', sub: 'hoy' },
-              { label: 'Cajas abiertas', value: '2 de 3', sub: '' },
-              { label: 'Por reponer', value: '14', sub: '' },
-            ].map((s, i) => (
-              <div key={i} className="bg-white rounded-xl px-3 py-2.5" style={{ border: '0.5px solid rgba(31,47,87,0.08)' }}>
-                <span className="block text-[8px] mb-1" style={{ color: 'rgba(31,47,87,0.45)' }}>{s.label}</span>
-                <span className="block font-black" style={{ fontSize: 13, color: '#1F2F57' }}>{s.value}</span>
-                {s.sub && <span style={{ fontSize: 8, color: s.subOk ? '#1EB3B2' : 'rgba(31,47,87,0.4)' }}>{s.sub}</span>}
+          {/* Módulos */}
+          <h2 style={{ margin: '0 0 16px', fontSize: 15, fontWeight: 700, color: '#12224a' }}>¿Qué quieres hacer hoy?</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 14, marginBottom: 28 }}>
+            {MODULES.map(m => (
+              <div key={m.key} style={{ ...card, overflow: 'hidden' }}>
+                <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', minHeight: 120, padding: '32px 18px 16px', borderBottom: '1px solid #edf1f7' }}>
+                  <div>
+                    <h3 style={{ margin: '0 0 5px', fontSize: 14, fontWeight: 700, color: '#12224a' }}>{m.title}</h3>
+                    <p style={{ margin: 0, fontSize: 11, color: '#5f6b85' }}>{m.sub}</p>
+                  </div>
+                  <img src={m.img} alt="" style={{ width: 90, height: 76, objectFit: 'contain', marginBottom: -6, mixBlendMode: 'multiply' }} />
+                  <span style={{ position: 'absolute', top: 16, right: 16, color: '#5d6986' }}>
+                    <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                  </span>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '14px 18px' }}>
+                  {m.chips.map(c => (
+                    <span key={c} style={{ position: 'relative', height: 29, padding: '0 11px', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: '#1c3a8a', border: '1px solid #dbe2ee', borderRadius: 999, background: '#fff' }}>
+                      {c}
+                      {m.badge === c && (
+                        <span style={{ minWidth: 17, height: 17, padding: '0 4px', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 700, color: '#fff', background: '#e0222f', borderRadius: 999 }}>2</span>
+                      )}
+                    </span>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
 
-          {/* Two-column: chart + cajas */}
-          <div className="grid grid-cols-2 gap-2">
-            {/* Chart */}
-            <div className="bg-white rounded-xl p-3" style={{ border: '0.5px solid rgba(31,47,87,0.08)' }}>
-              <span className="block text-[8px] font-semibold mb-2" style={{ color: 'rgba(31,47,87,0.5)' }}>Ventas de la semana</span>
-              <div className="flex items-end gap-0.5" style={{ height: 56 }}>
-                {weekBars.map((h, i) => (
-                  <div key={i} className="flex-1 rounded-t-sm" style={{
-                    height: `${h}%`,
-                    background: i === 6 ? '#1F2F57' : 'rgba(31,47,87,0.1)',
-                  }} />
-                ))}
-              </div>
-            </div>
-            {/* Cajas */}
-            <div className="bg-white rounded-xl p-3" style={{ border: '0.5px solid rgba(31,47,87,0.08)' }}>
-              <span className="block text-[8px] font-semibold mb-2" style={{ color: 'rgba(31,47,87,0.5)' }}>Cajas</span>
-              {cajas.map(c => (
-                <div key={c.name} className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid rgba(31,47,87,0.05)' }}>
-                  <div>
-                    <p style={{ fontSize: 8, fontWeight: 700, color: '#1F2F57' }}>{c.name}</p>
-                    <p style={{ fontSize: 7, color: 'rgba(31,47,87,0.45)' }}>{c.sub}</p>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-full text-[7px] font-bold" style={{ background: 'rgba(30,179,178,0.1)', color: '#1EB3B2' }}>{c.badge}</span>
-                </div>
-              ))}
-            </div>
+          {/* Footer links */}
+          <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+            {[
+              { path: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></>, label: 'Configuración' },
+              { path: <><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></>, label: 'Mi plan' },
+              { path: <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>, label: 'Ayuda por WhatsApp' },
+            ].map(x => (
+              <span key={x.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, color: '#1f4fb8', fontWeight: 600 }}>
+                <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">{x.path}</svg>
+                {x.label}
+              </span>
+            ))}
           </div>
         </div>
+      </div>
       </div>
     </div>
   )
@@ -175,22 +283,6 @@ const FEATURES_MAIN = [
   { icon: <FileText size={22} />, title: 'Boletas a SUNAT', desc: 'Automáticas en cada venta. Si SUNAT rechaza una, te decimos por qué.' },
 ]
 
-const FEATURES_GRID = [
-  { icon: <Smartphone size={18} />, title: 'Vende desde el celular', desc: 'Tus vendedores arman el pedido en el piso y lo envían a caja.' },
-  { icon: <CreditCard size={18} />, title: 'Fía con control', desc: 'Límite de crédito, pagos y bloqueo automático por deudas.' },
-  { icon: <BarChart2 size={18} />, title: 'Reportes simples', desc: '¿Qué se vende más? ¿Cuánto vale tu stock?' },
-  { icon: <Store size={18} />, title: 'Una o varias tiendas', desc: 'Administra todas desde un solo lugar.' },
-]
-
-const SCREENSHOTS = [
-  { title: 'Todas las cajas, en vivo', sub: 'Quién abrió, cuánto vendió y si falta el cierre, en todas las tiendas', accent: '#1EB3B2' },
-  { title: 'Stock por talla y color', sub: 'Cuánto tienes de cada modelo, talla y color. Alertas automáticas de bajo stock', accent: '#3960A9' },
-  { title: 'Vende desde el celular', sub: 'Tus vendedores arman el pedido en el piso y lo envían a caja', accent: '#198E7B' },
-  { title: 'Fía con control', sub: 'Línea de crédito, pagos parciales y bloqueo automático por deudas vencidas', accent: '#7C3AED' },
-  { title: 'Reportes simples', sub: '¿Qué se vende más? ¿Qué reponer? ¿Cuánto vale mi inventario?', accent: '#3960A9' },
-  { title: 'Una o varias tiendas', sub: 'Desde una sola pantalla ves todas tus tiendas y almacenes a la vez', accent: '#1EB3B2' },
-]
-
 const VIDEO_TL = [
   { t: '0:00', l: 'Escanear y cobrar' },
   { t: '0:35', l: 'La boleta llega a SUNAT' },
@@ -200,9 +292,9 @@ const VIDEO_TL = [
 ]
 
 const STEPS = [
-  { n: '1', title: 'Crea tu cuenta', desc: '3 minutos. Solo tu correo, el nombre de tu tienda y el RUC de tu negocio.' },
-  { n: '2', title: 'Sube tus productos', desc: 'Escanéalos con el celular o impórtalos de tu Excel de una sola vez.' },
-  { n: '3', title: 'Vende y emite boletas', desc: 'Invita a tus vendedores con un enlace por WhatsApp y empieza hoy.' },
+  { n: '1', title: 'Crea tu cuenta',        desc: 'Tu correo, tus datos y el RUC de tu negocio.',          cta: '3 minutos',                  dotBg: '#1F2F57' },
+  { n: '2', title: 'Sube tus productos',    desc: 'Escanéalos con el celular o importa tu Excel.',          cta: 'Te ayudamos por WhatsApp',   dotBg: '#3960A9' },
+  { n: '3', title: 'Vende y emite boletas', desc: 'Invita a tus vendedores con un enlace.',                 cta: 'Desde el primer día',        dotBg: '#1EB3B2' },
 ]
 
 const PLANS = [
@@ -539,7 +631,7 @@ export default function LandingPage() {
           {/* Bottom: 3 tarjetas iguales */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
-              { icon: <CreditCard size={20} />, title: 'Fía con control', desc: 'Límite de crédito por cliente y bloqueo automático por deudas vencidas.' },
+              { icon: <CreditCard size={20} />, title: 'Crédito bajo control', desc: 'Límite de crédito por cliente y bloqueo automático por deudas vencidas.' },
               { icon: <BarChart2 size={20} />, title: 'Reportes simples', desc: '¿Qué se vende más? ¿Qué reponer? ¿Cuánto vale tu inventario?' },
               { icon: <Store size={20} />, title: 'Una o varias tiendas', desc: 'Cada tienda con sus cajas y almacenes. Tú lo ves todo junto.' },
             ].map((c, i) => (
@@ -592,27 +684,39 @@ export default function LandingPage() {
 
       {/* ═══ STEPS ═══ */}
       <section className="py-20 px-6 md:px-16 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <span className="text-xs font-bold uppercase tracking-widest" style={{ color: '#1EB3B2' }}>Empieza hoy</span>
-          <h2 className="text-3xl md:text-4xl font-extrabold mt-2 mb-12" style={{ color: '#1F2F57' }}>
-            En 3 pasos ya estás vendiendo
+        <div className="max-w-6xl mx-auto">
+          {/* Badge */}
+          <div className="flex justify-center mb-5">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
+              style={{ background: '#F0FAFA', border: '1px solid rgba(30,179,178,0.2)', color: '#1F2F57' }}>
+              <span className="w-2 h-2 rounded-full shrink-0" style={{ background: '#1EB3B2' }} />
+              Cómo empezar
+            </span>
+          </div>
+          {/* Heading */}
+          <h2 className="text-3xl md:text-4xl font-extrabold text-center mb-14" style={{ color: '#1F2F57' }}>
+            En 3 pasos ya estás <span style={{ color: '#1EB3B2' }}>vendiendo</span>
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-            {STEPS.map((s, i) => (
-              <div key={i} className="flex gap-5">
-                <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 font-black text-sm text-white" style={{ background: '#1EB3B2' }}>{s.n}</div>
-                <div>
-                  <h3 className="text-base font-bold mb-1" style={{ color: '#1F2F57' }}>{s.title}</h3>
-                  <p className="text-sm leading-relaxed" style={{ color: 'rgba(31,47,87,0.55)' }}>{s.desc}</p>
+          {/* Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            {STEPS.map((s) => (
+              <div key={s.n} className="rounded-2xl p-8 flex flex-col"
+                style={{ border: '1px solid rgba(31,47,87,0.1)', background: '#fff' }}>
+                <div className="w-12 h-12 rounded-full flex items-center justify-center font-bold text-white text-lg mb-6 shrink-0"
+                  style={{ background: s.dotBg }}>
+                  {s.n}
                 </div>
+                <h3 className="text-lg font-bold mb-3" style={{ color: '#1F2F57' }}>{s.title}</h3>
+                <p className="text-sm leading-relaxed mb-5 flex-1" style={{ color: 'rgba(31,47,87,0.55)' }}>{s.desc}</p>
+                <span className="text-sm font-semibold" style={{ color: '#1EB3B2' }}>{s.cta}</span>
               </div>
             ))}
           </div>
           {/* Testimonial placeholder */}
-          <div className="rounded-2xl p-8" style={{ background: '#F4F7FB', border: '1px solid rgba(31,47,87,0.07)' }}>
+          <div className="hidden rounded-2xl p-8" style={{ background: '#F4F7FB', border: '1px solid rgba(31,47,87,0.07)' }}>
             <span className="text-xs font-bold uppercase tracking-widest block mb-4" style={{ color: 'rgba(31,47,87,0.35)' }}>Espacio reservado · Testimonial</span>
             <p className="text-lg font-semibold italic mb-4" style={{ color: '#1F2F57' }}>
-              «Aquí va la frase real de una tienda piloto, por ejemplo cómo te ayudó a saber qué talla reponer.»
+              «Punto de Venta me ayudo a saber lo que estoy vendiendo, en donde lo estoy vendiendo y a quién lo estoy vendiendo, desde mi celular»
             </p>
             <p className="text-sm" style={{ color: 'rgba(31,47,87,0.4)' }}>Nombre · Tienda · Ciudad</p>
           </div>
