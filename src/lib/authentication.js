@@ -7,9 +7,25 @@ import { redirect } from "next/navigation";
 
 const SECRET_KEY = process.env.SECRET_KEY;
 
+if (!SECRET_KEY) {
+    throw new Error('SECRET_KEY no está definido');
+}
+if (Buffer.byteLength(SECRET_KEY, 'utf8') < 32) {
+    console.warn('[session] SECRET_KEY tiene menos de 32 bytes; genera uno con `openssl rand -base64 48`.');
+}
+
 const key = new TextEncoder().encode(SECRET_KEY);
 
-export async function encrypt(payload) {
+// Sin `secure` en local (http://localhost); `lax` mantiene la sesión al llegar desde enlaces externos
+const SESSION_COOKIE_OPTIONS = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+};
+
+// encrypt/decrypt no se exportan: en un archivo "use server" cada export es un server action invocable desde el navegador
+async function encrypt(payload) {
     return new SignJWT(payload)
     .setProtectedHeader({alg : "HS256"})
     .setIssuedAt()
@@ -17,7 +33,7 @@ export async function encrypt(payload) {
     .sign(key);
 }
 
-export async function decrypt(input) {
+async function decrypt(input) {
     const {payload} = await jwtVerify(input, key, {
         algorithms : ["HS256"]
     });
@@ -27,7 +43,12 @@ export async function decrypt(input) {
 export async function getSession() {
     const session = (await cookies()).get("session")?.value;
     if(!session) return null;
-    return await decrypt(session);
+    try {
+        return await decrypt(session);
+    } catch {
+        // Cookie expirada, manipulada o firmada con otra SECRET_KEY: se trata como sin sesión
+        return null;
+    }
 }
 
 export async function login(dataUser) {
@@ -56,7 +77,7 @@ export async function login(dataUser) {
         trabajador_id : data?.usuario?.trabajador_id
     };
     const session = await encrypt(user);
-    (await cookies()).set("session", session, { expires, httpOnly: true });
+    (await cookies()).set("session", session, { ...SESSION_COOKIE_OPTIONS, expires });
     
     return {
         error : false,
@@ -87,7 +108,7 @@ export async function loginWithGoogle(credential) {
         nivel_permiso: esDueno ? 999 : (data?.nivel_permiso ?? 0),
     };
     const session = await encrypt(user);
-    (await cookies()).set("session", session, { expires, httpOnly: true });
+    (await cookies()).set("session", session, { ...SESSION_COOKIE_OPTIONS, expires });
     return {
         error: false,
         isNewUser: data?.isNewUser ?? false,
