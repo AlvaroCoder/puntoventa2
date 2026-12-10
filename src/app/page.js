@@ -53,7 +53,7 @@ const MODULES = [
   { key: 'inventario',  title: 'Inventario',     sub: 'Productos y stock por talla',    img: '/assets/Iconos/icon-inventario.png',   chips: ['Productos', 'Ingresar stock', 'Reportes'], badge: null },
   { key: 'venta',       title: 'Punto de venta', sub: 'Cajas, ventas y clientes',       img: '/assets/Iconos/icon-punto-venta.png',  chips: ['Vender', 'Cajas', 'Créditos'],             badge: null },
   { key: 'logistica',   title: 'Logística',       sub: 'Compras y mercadería que llega', img: '/assets/Iconos/icon-logistica.png',    chips: ['Órdenes de compra', 'Recibir'],            badge: null },
-  { key: 'personal',    title: 'Personal',        sub: 'Empleados, roles y accesos',     img: '/assets/Iconos/icon-personal.png',     chips: ['Empleados', 'Roles', 'Solicitudes'],       badge: 'Solicitudes' },
+  { key: 'personal',    title: 'Personal',        sub: 'Empleados, roles y accesos',     img: '/assets/Iconos/icon-personal.png',     chips: ['Empleados', 'Roles', 'Solicitudes'],       badge: null },
 ]
 
 function AppPreview() {

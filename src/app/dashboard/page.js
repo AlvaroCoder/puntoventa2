@@ -105,7 +105,6 @@ function fmtMoney(n) {
   return `S/ ${Number(n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
-// ─── Stat Card ───────────────────────────────────────────────────────────────
 function StatCard({ icon, iconBg, label, value, sub, subColor }) {
   return (
     <div className="flex items-start gap-4 bg-white rounded-2xl px-5 py-4 border flex-1 min-w-0"
@@ -125,7 +124,6 @@ function StatCard({ icon, iconBg, label, value, sub, subColor }) {
   )
 }
 
-// ─── Module Card ─────────────────────────────────────────────────────────────
 function ModuleCard({ mod, router }) {
   return (
     <div
@@ -177,7 +175,6 @@ function ModuleCard({ mod, router }) {
   )
 }
 
-// ─── Empty State (no tiendas) ─────────────────────────────────────────────────
 function NoTiendasBanner({ router }) {
   return (
     <div className="bg-white rounded-2xl border p-8 flex flex-col items-center gap-4 text-center"
@@ -230,13 +227,11 @@ export default function Page() {
   const [statsVisible, setStatsVisible] = useState(true)
   const [tiendaMenu, setTiendaMenu]     = useState(false)
 
-  // Clock
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 60_000)
     return () => clearInterval(id)
   }, [])
 
-  // Fetch tiendas
   useEffect(() => {
     fetch('/api/tienda')
       .then(r => r.json())
@@ -248,7 +243,6 @@ export default function Page() {
       .finally(() => setLoading(false))
   }, [])
 
-  // Auto-rotate carousel
   useEffect(() => {
     if (tiendas.length <= 1) return
     const id = setInterval(() => {
@@ -261,7 +255,6 @@ export default function Page() {
     return () => clearInterval(id)
   }, [tiendas.length])
 
-  // Fetch stats for active tienda
   useEffect(() => {
     const tienda = tiendas[tiendaIdx]
     if (!tienda || statsMap[tienda.id]) return
@@ -316,10 +309,8 @@ export default function Page() {
   return (
     <div className="min-h-screen p-6 md:px-10 md:py-8 flex flex-col gap-8" style={{ background: BG }}>
 
-      {/* ── Header ─────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
 
-        {/* Left: greeting + tienda selector */}
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-3xl font-black tracking-tight" style={{ color: NAVY }}>
@@ -385,7 +376,6 @@ export default function Page() {
           </div>
         </div>
 
-        {/* Right: action buttons */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => router.push('/dashboard/inventario/productos/crear')}
@@ -421,7 +411,6 @@ export default function Page() {
               Hoy en tu tienda
             </p>
 
-            {/* Carousel controls */}
             {tiendas.length > 1 && (
               <div className="flex items-center gap-2">
                 <button
