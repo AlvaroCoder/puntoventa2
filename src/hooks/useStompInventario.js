@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import { Client } from '@stomp/stompjs'
+import { getSession } from '@/lib/authentication'
 
 const _springBase = process.env.NEXT_PUBLIC_API_TRANSACCIONAL_URL ?? 'http://localhost:8085'
 const SPRING_WS = process.env.NEXT_PUBLIC_SPRING_WS_URL ?? `${_springBase}/ws`
@@ -28,10 +29,13 @@ export function useStompInventario(tiendaId, onInventarioUpdate) {
     async function connect() {
       try {
         const { default: SockJS } = await import('sockjs-client')
+        const session = await getSession()
         if (cancelado) return
 
         stompClient = new Client({
           webSocketFactory: () => new SockJS(SPRING_WS),
+          // Spring valida el JWT en el frame CONNECT (el handshake HTTP de SockJS no lleva cabeceras)
+          connectHeaders: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
           reconnectDelay: 5000,
           onConnect: () => {
             console.debug('[POS-WS] Conectado — tienda', tiendaId)
