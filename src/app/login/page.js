@@ -268,12 +268,12 @@ function MarketingPanel() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -18 }}
                         transition={{ duration: 0.4, ease: 'easeOut' }}
-                        className="flex flex-col flex-1"
+                        className="flex flex-col flex-1 justify-center"
                     >
                         <div className="mb-6">
                             <Visual />
                         </div>
-                        <div>
+                        <div >
                             <span style={{ ...pill, marginBottom: 12, display: 'inline-flex' }}>
                                 <span style={{ ...dot, width: 6, height: 6 }} />
                                 {slide.tag}
@@ -492,9 +492,7 @@ export default function LoginPage() {
                             Escríbenos por WhatsApp
                         </a>
                     </p>
-                    <Link href="#" className="text-sm text-gray-400 hover:text-gray-600 transition-colors">
-                        Acceso del equipo
-                    </Link>
+                   
                 </div>
             </div>
 

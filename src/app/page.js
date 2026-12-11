@@ -6,238 +6,10 @@ import {
   ScanBarcode, Layers, FileText, Smartphone, CreditCard, BarChart2,
   Store, Printer, ClipboardList, Receipt, Calculator,
 } from 'lucide-react'
+import { WhatsApp } from '@mui/icons-material'
+import AppPreview from '@/components/Panel/AppPreview'
 
 const WA_LINK = 'https://chat.whatsapp.com/HggFXzBP8YXIEYBjf73vGk'
-
-function WhatsAppIcon({ size = 22 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-    </svg>
-  )
-}
-
-/* Sparkline helper — defined outside to avoid re-creation on render */
-function Sparkline({ points = [12, 18, 15, 24, 22, 30, 28, 36, 34, 46] }) {
-  const W = 130, H = 70
-  const max = Math.max(...points), min = Math.min(...points)
-  const xy = points.map((v, i) => [
-    (i / (points.length - 1)) * W,
-    H - 6 - ((v - min) / (max - min || 1)) * (H - 14),
-  ])
-  const d = xy.reduce((acc, [x, y], i, a) => {
-    if (i === 0) return `M${x},${y}`
-    const [x0, y0] = a[i - 2] ?? a[i - 1]
-    const [x1, y1] = a[i - 1]
-    const [x3, y3] = a[i + 1] ?? [x, y]
-    const c1 = [x1 + (x - x0) / 6, y1 + (y - y0) / 6]
-    const c2 = [x  - (x3 - x1) / 6, y - (y3 - y1) / 6]
-    return `${acc} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${x},${y}`
-  }, '')
-  return (
-    <svg style={{ position: 'absolute', right: 16, top: 22, width: 100, height: 54, pointerEvents: 'none' }}
-      viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="pvGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#3b6fd8" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="#3b6fd8" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={`${d} L${W},${H} L0,${H} Z`} fill="url(#pvGrad)" />
-      <path d={d} fill="none" stroke="#2f5fc9" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-const MODULES = [
-  { key: 'inventario',  title: 'Inventario',     sub: 'Productos y stock por talla',    img: '/assets/Iconos/icon-inventario.png',   chips: ['Productos', 'Ingresar stock', 'Reportes'], badge: null },
-  { key: 'venta',       title: 'Punto de venta', sub: 'Cajas, ventas y clientes',       img: '/assets/Iconos/icon-punto-venta.png',  chips: ['Vender', 'Cajas', 'Créditos'],             badge: null },
-  { key: 'logistica',   title: 'Logística',       sub: 'Compras y mercadería que llega', img: '/assets/Iconos/icon-logistica.png',    chips: ['Órdenes de compra', 'Recibir'],            badge: null },
-  { key: 'personal',    title: 'Personal',        sub: 'Empleados, roles y accesos',     img: '/assets/Iconos/icon-personal.png',     chips: ['Empleados', 'Roles', 'Solicitudes'],       badge: null },
-]
-
-function AppPreview() {
-  /* ── estilos reutilizables ── */
-  const card = { background: '#fff', borderRadius: 16, boxShadow: '0 4px 20px rgba(28,54,110,0.08)', border: '1px solid rgba(227,233,243,0.7)' }
-  const kpiIcon = (bg, color) => ({ flexShrink: 0, width: 42, height: 42, display: 'grid', placeItems: 'center', borderRadius: 11, background: bg, color })
-
-  return (
-    <div className="rounded-t-2xl overflow-hidden" style={{ boxShadow: '0 -8px 60px rgba(30,179,178,0.14)', border: '1px solid rgba(255,255,255,0.12)', borderBottom: 'none' }}>
-      <div style={{ zoom: 0.65 }}>
-      <div style={{ background: 'linear-gradient(180deg,#e9eff8 0%,#eef2f9 60%,#f1f4fa 100%)', fontFamily: '"Inter","Segoe UI",system-ui,sans-serif', color: '#12224a', WebkitFontSmoothing: 'antialiased' }}>
-
-        {/* ── TopBar ── */}
-        <header style={{ height: 60, padding: '0 24px', display: 'flex', flexDirection: 'row', justifyContent : 'space-between', alignItems: 'center', gap: 20, background: '#14295a', color: '#fff' }}>
-          {/* Brand */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <svg width={32} height={32} viewBox="0 0 40 40" aria-hidden="true">
-              <circle cx="20" cy="20" r="17" fill="none" stroke="#fff" strokeWidth="3.4" strokeDasharray="88 20" strokeLinecap="round" transform="rotate(130 20 20)" />
-              <path d="M15 31V13h7a6 6 0 0 1 0 12h-4" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <span style={{ fontSize: 14, fontWeight: 600, letterSpacing: '-0.01em' }}>
-              Punto de Venta <strong style={{ color: '#2ed3d3', fontWeight: 700 }}>360</strong>
-            </span>
-          </div>
-
-          {/* Search */}
-          <div style={{ height: 40, width : 800, display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px', borderRadius: 11, background: '#fff', color: '#6b7590', fontSize: 13, boxShadow: '0 2px 10px rgba(0,0,0,0.12)' }}>
-            <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <span className='flex-1' >Buscar funcionalidad...</span>
-            <div style={{ display: 'flex', gap: 5 }}>
-              {['⌘', 'K'].map(k => (
-                <kbd key={k} style={{ minWidth: 20, height: 20, display: 'grid', placeItems: 'center', fontSize: 10, color: '#8a93a8', border: '1px solid #dfe4ee', borderRadius: 4, background: '#f7f9fc', fontFamily: 'inherit' }}>{k}</kbd>
-              ))}
-            </div>
-          </div>
-
-          {/* Right */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div style={{ position: 'relative', width: 36, height: 36, display: 'grid', placeItems: 'center' }}>
-              <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-              <span style={{ position: 'absolute', top: 6, right: 6, width: 9, height: 9, borderRadius: '50%', background: '#ff8a1f', border: '2px solid #14295a' }} />
-            </div>
-            <div style={{ width: 38, height: 38, borderRadius: '50%', background: '#1b3570', border: '1px solid rgba(255,255,255,0.15)', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700 }}>AFP</div>
-          </div>
-        </header>
-
-        {/* ── Main ── */}
-        <div style={{ padding: '28px 32px 36px' }}>
-
-          {/* Page header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 32 }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-                <h1 style={{ margin: 0, fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', color: '#12224a' }}>Buenas noches, Empresario</h1>
-                <span style={{ padding: '4px 12px', fontSize: 12, fontWeight: 600, border: '1.5px solid #c9d2e3', borderRadius: 999, background: 'rgba(255,255,255,0.65)' }}>Usuario</span>
-              </div>
-              <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, color: '#5f6b85' }}>
-                Miércoles 9 de diciembre
-                <span style={{ color: '#9aa4b8' }}>·</span>
-                <span style={{ fontWeight: 600, color: '#0fa3a3', display: 'flex', alignItems: 'center', gap: 3 }}>
-                  Tienda Principal
-                  <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="m6 9 6 6 6-6"/></svg>
-                </span>
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button style={{ height: 42, padding: '0 16px', display: 'inline-flex', alignItems: 'center', gap: 7, borderRadius: 11, fontSize: 13, fontWeight: 700, background: '#fff', border: '1px solid #e3e9f3', boxShadow: '0 2px 8px rgba(28,54,110,0.08)', color: '#12224a', cursor: 'default' }}>
-                <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M12 5v14M5 12h14"/></svg>
-                Nuevo producto
-              </button>
-              <button style={{ height: 44, padding: '0 16px', display: 'inline-flex', alignItems: 'center', gap: 8, borderRadius: 11, fontSize: 13, fontWeight: 700, background: '#14295a', color: '#fff', boxShadow: '0 6px 18px rgba(20,41,90,0.28)', cursor: 'default' }}>
-                <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.6l2.4 11.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6"/></svg>
-                Ir a vender
-                <span style={{ padding: '2px 6px', fontSize: 10, fontWeight: 600, borderRadius: 5, background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.22)' }}>F2</span>
-              </button>
-            </div>
-          </div>
-
-          {/* HOY EN TU TIENDA */}
-          <p style={{ margin: '0 0 14px', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', color: '#5d6986', textTransform: 'uppercase' }}>Hoy en tu tienda</p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 14, marginBottom: 32 }}>
-
-            {/* Ventas */}
-            <div style={{ ...card, position: 'relative', minHeight: 100, padding: '16px 18px', display: 'flex', alignItems: 'flex-start', gap: 14, overflow: 'hidden' }}>
-              <div style={kpiIcon('#eaf0fc', '#2f5fc9')}>
-                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
-              </div>
-              <div>
-                <span style={{ fontSize: 11, color: '#5f6b85' }}>Ventas de hoy</span>
-                <strong style={{ display: 'block', fontSize: 19, fontWeight: 800, letterSpacing: '-0.01em', color: '#12224a', lineHeight: 1.1, marginTop: 2 }}>S/ 12,840.00</strong>
-                <span style={{ fontSize: 11, color: '#12a150', fontWeight: 700 }}>▲ +8.4% vs ayer</span>
-              </div>
-              <Sparkline />
-            </div>
-
-            {/* Caja */}
-            <div style={{ ...card, position: 'relative', minHeight: 100, padding: '16px 18px', display: 'flex', alignItems: 'flex-start', gap: 14 }}>
-              <div style={kpiIcon('#e5f7f6', '#12a5a2')}>
-                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-              </div>
-              <div>
-                <span style={{ fontSize: 11, color: '#5f6b85' }}>Tienda PIPO</span>
-                <strong style={{ display: 'block', fontSize: 17, fontWeight: 800, color: '#12224a', marginTop: 2 }}>Caja</strong>
-                <strong style={{ display: 'block', fontSize: 15, fontWeight: 800, color: '#12a150' }}>S/ 3,250.00</strong>
-              </div>
-              <span style={{ position: 'absolute', right: 16, bottom: 14, display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 700, color: '#0fa3a3' }}>
-                Ver estado
-                <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-              </span>
-            </div>
-
-            {/* Por reponer */}
-            <div style={{ ...card, minHeight: 100, padding: '16px 18px', display: 'flex', alignItems: 'flex-start', gap: 14 }}>
-              <div style={kpiIcon('#fff1e6', '#f06a0f')}>
-                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
-              </div>
-              <div>
-                <span style={{ fontSize: 11, color: '#5f6b85' }}>Por reponer</span>
-                <strong style={{ display: 'block', fontSize: 17, fontWeight: 800, color: '#12224a', marginTop: 2 }}>15 productos</strong>
-                <span style={{ fontSize: 11, color: '#5f6b85' }}>Stock bajo ({'<'} mínimo)</span>
-              </div>
-            </div>
-
-            {/* SUNAT */}
-            <div style={{ ...card, minHeight: 100, padding: '16px 18px', display: 'flex', alignItems: 'flex-start', gap: 14 }}>
-              <div style={kpiIcon('#fdecee', '#e0313f')}>
-                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9.5 12.5l5 5M14.5 12.5l-5 5"/></svg>
-              </div>
-              <div>
-                <span style={{ fontSize: 11, color: '#5f6b85' }}>SUNAT</span>
-                <strong style={{ display: 'block', fontSize: 17, fontWeight: 800, color: '#e0313f', marginTop: 2 }}>2 alertas</strong>
-                <span style={{ fontSize: 11, color: '#5f6b85' }}>Tickets fuera de plazo</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Módulos */}
-          <h2 style={{ margin: '0 0 16px', fontSize: 15, fontWeight: 700, color: '#12224a' }}>¿Qué quieres hacer hoy?</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 14, marginBottom: 28 }}>
-            {MODULES.map(m => (
-              <div key={m.key} style={{ ...card, overflow: 'hidden' }}>
-                <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', minHeight: 120, padding: '32px 18px 16px', borderBottom: '1px solid #edf1f7' }}>
-                  <div>
-                    <h3 style={{ margin: '0 0 5px', fontSize: 14, fontWeight: 700, color: '#12224a' }}>{m.title}</h3>
-                    <p style={{ margin: 0, fontSize: 11, color: '#5f6b85' }}>{m.sub}</p>
-                  </div>
-                  <img src={m.img} alt="" style={{ width: 90, height: 76, objectFit: 'contain', marginBottom: -6, mixBlendMode: 'multiply' }} />
-                  <span style={{ position: 'absolute', top: 16, right: 16, color: '#5d6986' }}>
-                    <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                  </span>
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '14px 18px' }}>
-                  {m.chips.map(c => (
-                    <span key={c} style={{ position: 'relative', height: 29, padding: '0 11px', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: '#1c3a8a', border: '1px solid #dbe2ee', borderRadius: 999, background: '#fff' }}>
-                      {c}
-                      {m.badge === c && (
-                        <span style={{ minWidth: 17, height: 17, padding: '0 4px', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 700, color: '#fff', background: '#e0222f', borderRadius: 999 }}>2</span>
-                      )}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Footer links */}
-          <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-            {[
-              { path: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></>, label: 'Configuración' },
-              { path: <><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></>, label: 'Mi plan' },
-              { path: <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>, label: 'Ayuda por WhatsApp' },
-            ].map(x => (
-              <span key={x.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, color: '#1f4fb8', fontWeight: 600 }}>
-                <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">{x.path}</svg>
-                {x.label}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-      </div>
-    </div>
-  )
-}
 
 function FaqItem({ q, a, open, onToggle }) {
   return (
@@ -792,7 +564,7 @@ export default function LandingPage() {
             <a href={WA_LINK} target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-sm font-bold hover:opacity-80 transition-opacity"
               style={{ color: '#25D366' }}>
-              <WhatsAppIcon size={16} /> Escríbenos por WhatsApp
+              <WhatsApp size={16} /> Escríbenos por WhatsApp
             </a>
           </div>
           <div className="flex-1 flex flex-col gap-3">
@@ -820,17 +592,16 @@ export default function LandingPage() {
             <a href={WA_LINK} target="_blank" rel="noopener noreferrer"
               className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white hover:opacity-80 transition-opacity"
               style={{ border: '1.5px solid rgba(255,255,255,0.22)' }}>
-              <WhatsAppIcon size={15} /> Volver por WhatsApp
+              <WhatsApp size={15} /> Volver por WhatsApp
             </a>
           </div>
         </div>
       </section>
 
-      {/* WhatsApp float */}
       <a href={WA_LINK} target="_blank" rel="noopener noreferrer"
         className="fixed bottom-6 right-6 w-14 h-14 rounded-full flex items-center justify-center z-50 text-white transition-all hover:scale-110"
         style={{ background: '#25D366', boxShadow: '0 4px 20px rgba(37,211,102,0.4)' }}>
-        <WhatsAppIcon size={26} />
+        <WhatsApp size={26} />
       </a>
     </div>
   )

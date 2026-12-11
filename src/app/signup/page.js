@@ -8,7 +8,6 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import PageLoader from "@/components/Loading/PageLoader";
 
-// Stepper components
 import StepSelectMode       from "@/components/Stepper/StepSelectMode";
 import HorizontalStepper    from "@/components/Stepper/HorizontalStepper";
 import StepOneSignUp        from "@/components/Stepper/StepOneSignUp";

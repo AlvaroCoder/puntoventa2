@@ -334,7 +334,6 @@ export default function PosRigthPanel({ addProducto, tiendaId, reservas = {} }) 
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [productoSel, setProductoSel] = useState(null);
 
-    /** Overrides de stock recibidos por WebSocket: { [productoId]: nuevoStock } */
     const [stockOverrides, setStockOverrides] = useState({})
 
     const handleStockUpdate = useCallback((msg) => {

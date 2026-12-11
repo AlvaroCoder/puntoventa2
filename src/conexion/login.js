@@ -1,5 +1,5 @@
 const BASE_URL = process.env.BASE_URL;
-
+console.log("BASE_URL", BASE_URL);
 export async function LOGIN_USER(data) {
     return await fetch(BASE_URL+'/api/usuarios/login',{
         method : 'POST',
