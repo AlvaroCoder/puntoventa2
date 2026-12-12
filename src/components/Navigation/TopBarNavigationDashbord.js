@@ -3,6 +3,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
+import { useEmpresa } from '@/Context/EmpresaContext'
+import { ChevronDown } from 'lucide-react'
 import {
     DropdownMenu,
     DropdownMenuTrigger,
@@ -237,6 +239,29 @@ function CommandPalette({ open, onClose }) {
     )
 }
 
+function NegocioPill() {
+    const router = useRouter()
+    const { empresas, loading } = useEmpresa()
+    const empresa = empresas[0] ?? null
+
+    return (
+        <button
+            onClick={() => router.push(empresa ? '/dashboard' : '/dashboard/empresa/crear')}
+            className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/10 transition-colors max-w-[200px]"
+        >
+            <div className="text-left min-w-0">
+                <p className="text-sm font-bold leading-tight truncate" style={{ color: '#fff' }}>
+                    {loading ? '…' : empresa?.nombre_comercial ?? 'Sin negocio'}
+                </p>
+                <p className="text-xs leading-tight truncate" style={{ color: 'rgba(255,255,255,0.45)' }}>
+                    {empresa?.rubro?.nombre ?? 'Elige o crea uno'}
+                </p>
+            </div>
+            <ChevronDown size={13} style={{ color: 'rgba(255,255,255,0.4)', flexShrink: 0 }} />
+        </button>
+    )
+}
+
 export default function TopBarNavigationDashbord() {
     const { user } = useAuth();
     const initials =
@@ -251,12 +276,15 @@ export default function TopBarNavigationDashbord() {
     const closePalette = useCallback(() => setPaletteOpen(false), []);
     const pathname = usePathname();
 
+    const isEmpresaPage = pathname?.startsWith('/dashboard/empresa/');
     const ocultar =
-      pathname?.toLowerCase().includes("create") ||
-      pathname?.toLowerCase().includes("crear");
+      !isEmpresaPage && (
+        pathname?.toLowerCase().includes("create") ||
+        pathname?.toLowerCase().includes("crear")
+      );
 
     useEffect(() => {
-      if (ocultar) return; 
+      if (ocultar) return;
       const onKey = (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key === "k") {
           e.preventDefault();
@@ -270,20 +298,21 @@ export default function TopBarNavigationDashbord() {
     if (ocultar) return null;
 
     return (
-        <nav className="w-full h-16 z-10 bg-azulMarino sticky top-0 flex items-center justify-between px-6 shrink-0 border-b border-grisClaro shadow-sm">
+        <nav className="w-full h-16 z-10 bg-azulMarino sticky top-0 flex items-center justify-between px-6 shrink-0 border-b border-white/10 shadow-sm">
 
-            <Link href="/dashboard" className="flex items-center gap-2.5">
-                <Image
-                    src={URL_LOGO}
-                    alt="Logo Punto de Venta 360"
-                    width={44}
-                    height={44}
-                    loading='eager'
-                />
-                <span className="text-sm font-bold text-grisClaro tracking-wide">
-                    Punto de Venta <span className="text-verdeAgua">360</span>
-                </span>
-            </Link>
+            <div className="flex items-center gap-2 shrink-0">
+                <Link href="/dashboard">
+                    <Image
+                        src={URL_LOGO}
+                        alt="Logo Punto de Venta 360"
+                        width={38}
+                        height={38}
+                        loading='eager'
+                    />
+                </Link>
+                <div className="h-7 w-px mx-1" style={{ background: 'rgba(255,255,255,0.15)' }} />
+                <NegocioPill />
+            </div>
 
             <button
                 onClick={openPalette}

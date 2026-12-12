@@ -20,7 +20,7 @@ export default function GridSelectCardRubro({onClick, formData}) {
                         title={rubro?.nombre}
                         icon={rubro?.icono}
                         selected={rubro?.id === formData?.rubro_id}
-                        onClick={()=>onClick(rubro?.id)}
+                        onClick={()=>onClick(rubro?.id, rubro?.nombre)}
                     />
                 ))}
             </div>

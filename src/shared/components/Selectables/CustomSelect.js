@@ -78,6 +78,13 @@ export default function CustomSelect({
 
   return (
     <div ref={wrapRef} className="relative">
+      <style>{`
+        .pv360-select-list::-webkit-scrollbar { width: 4px; }
+        .pv360-select-list::-webkit-scrollbar-track { background: transparent; }
+        .pv360-select-list::-webkit-scrollbar-thumb { background: rgba(31,47,87,0.18); border-radius: 4px; }
+        .pv360-select-list::-webkit-scrollbar-thumb:hover { background: rgba(31,47,87,0.35); }
+        .pv360-select-list { scrollbar-width: thin; scrollbar-color: rgba(31,47,87,0.18) transparent; }
+      `}</style>
       <button
         type="button"
         disabled={disabled}
@@ -113,7 +120,7 @@ export default function CustomSelect({
             boxShadow: "0 12px 40px rgba(31,47,87,0.14)",
           }}
         >
-          <div ref={listRef} className="max-h-56 overflow-y-auto py-1">
+          <div ref={listRef} className="pv360-select-list max-h-56 overflow-y-auto py-1">
             {items.map((item, idx) => {
               const isActive = value == item.value;
               const isHighlighted = idx === highlight;

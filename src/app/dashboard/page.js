@@ -2,6 +2,8 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/Context/AuthContext'
+import { useEmpresa } from '@/Context/EmpresaContext'
+import ElegirNegocio from '@/components/Dashboard/ElegirNegocio'
 import Link from 'next/link'
 import {
   Plus, ChevronDown, TrendingUp, Lock, AlertTriangle, FileX,
@@ -214,10 +216,10 @@ function StatSkeleton() {
   )
 }
 
-// ─── Main Page ────────────────────────────────────────────────────────────────
 export default function Page() {
   const router = useRouter()
   const { user } = useAuth()
+  const { pantalla, empresas, loading: loadingEmpresa } = useEmpresa()
 
   const [now, setNow]                   = useState(new Date())
   const [tiendas, setTiendas]           = useState([])
@@ -279,7 +281,6 @@ export default function Page() {
     })
   }, [tiendaIdx, tiendas])
 
-  // F2 → Ir a vender
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'F2') { e.preventDefault(); router.push('/dashboard/ventas') }
@@ -305,6 +306,19 @@ export default function Page() {
         : `▼ ${Math.abs(stats.cambio)}% vs ayer`)
     : 'vs ayer'
   const ventasSubColor = (stats?.cambio ?? 0) >= 0 ? '#16a34a' : '#dc2626'
+
+  if (loadingEmpresa) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: BG }}>
+        <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
+             style={{ borderColor: `${TEAL} transparent ${TEAL} ${TEAL}` }} />
+      </div>
+    )
+  }
+
+  if (pantalla === 'elegir_negocio' || (pantalla !== 'dashboard' && empresas.length === 0)) {
+    return <ElegirNegocio />
+  }
 
   return (
     <div className="min-h-screen p-6 md:px-10 md:py-8 flex flex-col gap-8" style={{ background: BG }}>

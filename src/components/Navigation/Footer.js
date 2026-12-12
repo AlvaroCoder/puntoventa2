@@ -92,9 +92,7 @@ export default function Footer() {
                     <p className="text-xs" style={{ color: 'rgba(255,255,255,0.2)' }}>
                         © 2026 PuntoVenta360. Todos los derechos reservados.
                     </p>
-                    <p className="text-xs" style={{ color: 'rgba(255,255,255,0.15)' }}>
-                        Hecho con ❤️ para tiendas peruanas
-                    </p>
+                    
                 </div>
             </div>
         </footer>

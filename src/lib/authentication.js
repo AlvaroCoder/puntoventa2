@@ -117,7 +117,24 @@ export async function loginWithGoogle(credential) {
     };
 }
 
-// Funcion de cerrar sesión
+export async function setRegistrationSession({ access_token, email, nombre_completo = '' }) {
+    const date = new Date()
+    const expires = date.setHours(date.getHours() + 24)
+    const user = { access_token, email, nombre_completo }
+    const session = await encrypt(user)
+    ;(await cookies()).set('session', session, { ...SESSION_COOKIE_OPTIONS, expires })
+}
+
+export async function updateSessionToken(newToken) {
+    const session = await getSession()
+    if (!session) return
+    const date = new Date()
+    const expires = date.setHours(date.getHours() + 24)
+    const updated = { ...session, access_token: newToken }
+    const encrypted = await encrypt(updated)
+    ;(await cookies()).set('session', encrypted, { ...SESSION_COOKIE_OPTIONS, expires })
+}
+
 export async function logout() {
     (await cookies()).delete("session");
     redirect("/login");

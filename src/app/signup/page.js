@@ -1,287 +1,258 @@
-"use client";
-import React, { useState, useEffect } from "react";
-import { ArrowRight, ArrowLeft, Loader2 } from "lucide-react";
-import Image from "next/image";
-import { validateEmail } from "@/lib/validation";
-import { REGISTER_USER } from "@/conexion/apiconexion";
-import { useRouter } from "next/navigation";
-import { toast } from "react-toastify";
-import PageLoader from "@/components/Loading/PageLoader";
+'use client'
+import React, { useState, useEffect, useCallback } from 'react'
+import { ArrowRight, ArrowLeft } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { toast } from 'react-toastify'
+import { validateEmail } from '@/lib/validation'
+import PageLoader from '@/components/Loading/PageLoader'
 
-import StepSelectMode       from "@/components/Stepper/StepSelectMode";
-import HorizontalStepper    from "@/components/Stepper/HorizontalStepper";
-import StepOneSignUp        from "@/components/Stepper/StepOneSignUp";
-import StepTwoSignUp        from "@/components/Stepper/StepTwoSignUp";
-import StepThreSignUp       from "@/components/Stepper/StepThreSignUp";
-import StepEmpleadoUsuario  from "@/components/Stepper/StepEmpleadoUsuario";
-import StepEmpleadoCodigo   from "@/components/Stepper/StepEmpleadoCodigo";
+import SignupStepper        from '@/components/Stepper/SignupStepper'
+import StepCuenta          from '@/components/Stepper/StepCuenta'
+import StepVerificarEmail  from '@/components/Stepper/StepVerificarEmail'
+import StepDatosPersonales from '@/components/Stepper/StepDatosPersonales'
+import StepUbicacion       from '@/components/Stepper/StepUbicacion'
 
-const URL_LOGO     = "https://res.cloudinary.com/dabyqnijl/image/upload/v1787804947/LOGO/positivo_co0kxc.png";
-const URL_LOGO_FULL = "https://res.cloudinary.com/dabyqnijl/image/upload/v1788581897/01_bl0vpw.png";
-const CACHE_KEY    = "pv360_signup_progress";
+import {
+  registerUser,
+  verificarEmailCodigo,
+  reenviarCodigo,
+  actualizarDatosPersonales,
+  actualizarUbicacion,
+} from '@/Connections/onboarding'
+import { setRegistrationSession } from '@/lib/authentication'
 
 const PASSWORD_REQS = [
-  (p) => p.length >= 8,
-  (p) => /[A-Z]/.test(p),
-  (p) => /[a-z]/.test(p),
-  (p) => /\d/.test(p),
-  (p) => /[!@#$%^&*(),.?":{}|<>]/.test(p),
-];
-
-function EmpleadoStepper({ step }) {
-  const steps = [
-    { n: 1, label: 'Tu usuario' },
-    { n: 2, label: 'Unirte a una tienda' },
-  ];
-  return (
-    <div className="flex items-start gap-0 w-full mb-2">
-      {steps.map(({ n, label }, i) => {
-        const active  = step === n;
-        const done    = step > n;
-        return (
-          <React.Fragment key={n}>
-            <div className="flex flex-col items-center gap-1 shrink-0">
-              <div
-                className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-extrabold transition-all"
-                style={{
-                  background: active || done ? '#198E7B' : 'transparent',
-                  border:     active || done ? 'none'    : '2px solid rgba(31,47,87,0.25)',
-                  color:      active || done ? '#fff'    : 'rgba(31,47,87,0.4)',
-                }}
-              >
-                {n}
-              </div>
-              <span
-                className="text-xs font-semibold whitespace-nowrap"
-                style={{ color: active ? '#1F2F57' : 'rgba(31,47,87,0.4)' }}
-              >
-                {label}
-              </span>
-            </div>
-            {i < steps.length - 1 && (
-              <div className="flex-1 h-px mt-4.5 mx-2" style={{ background: step > 1 ? '#198E7B' : 'rgba(31,47,87,0.15)' }} />
-            )}
-          </React.Fragment>
-        );
-      })}
-    </div>
-  );
-}
+  p => p.length >= 8,
+  p => /[A-Z]/.test(p),
+  p => /[a-z]/.test(p),
+  p => /\d/.test(p),
+  p => /[!@#$%^&*(),.?":{}|<>]/.test(p),
+]
 
 export default function SignUpPage() {
-  const router = useRouter();
+  const router = useRouter()
 
-  // ── Shared state ──────────────────────────────────────────────────────────
-  const [modo,        setModo]        = useState(null);   // null | 'negocio' | 'empleado'
-  const [currentStep, setCurrentStep] = useState(0);
-  const [isLoading,   setIsLoading]   = useState(false);
-  const [errors,      setErrors]      = useState({});
-  const [hydrated,    setHydrated]    = useState(false);
+  const [step,      setStep]      = useState(1)
+  const [token,     setToken]     = useState(null)
+  const [email,     setEmail]     = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const [errors,    setErrors]    = useState({})
 
-  // ── Negocio form ─────────────────────────────────────────────────────────
-  const [formData, setFormData] = useState({
-    email: "", password: "", confirmPassword: "",
-    nombre_completo: "", tipo_documento: "DNI", numero_documento: "", telefono: "",
-    businessName: "", nombre_empresa: "", ruc: "",
-  });
-  const [formDataEnterprise, setFormDataEnterprise] = useState({ rubro_id: 1 });
+  const [formP1, setFormP1] = useState({ email: '', password: '', confirmPassword: '' })
+  const [formP3, setFormP3] = useState({ nombre_completo: '', tipo_documento: 'DNI', numero_documento: '', telefono: '' })
+  const [formP4, setFormP4] = useState({ pais: 'PE', departamento: '', provincia: '', ciudad: '', distrito: '', codigo_postal: '' })
+  const [otp,    setOtp]    = useState(['', '', '', '', '', ''])
 
-  // ── Empleado form ─────────────────────────────────────────────────────────
-  const [empleadoData, setEmpleadoData] = useState({ email: "", password: "" });
+  const [cooldown, setCooldown] = useState(60)
 
-  // ── Restaurar progreso desde caché ────────────────────────────────────────
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
-      if (saved.modo) {
-        setModo(saved.modo);
-        setCurrentStep(saved.step ?? 1);
-      }
-    } catch {}
-    setHydrated(true);
-  }, []);
+    if (step !== 2 || cooldown <= 0) return
+    const id = setTimeout(() => setCooldown(c => c - 1), 1000)
+    return () => clearTimeout(id)
+  }, [step, cooldown])
 
-  // ── Guardar progreso en caché ─────────────────────────────────────────────
-  useEffect(() => {
-    if (!hydrated || !modo) return;
-    try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ modo, step: currentStep }));
-    } catch {}
-  }, [modo, currentStep, hydrated]);
-
-  const clearCache = () => {
-    try { localStorage.removeItem(CACHE_KEY); } catch {}
-  };
-
-  // ── Handlers comunes ──────────────────────────────────────────────────────
-  const handleSelectModo = (m) => {
-    setModo(m);
-    setCurrentStep(1);
-    setErrors({});
-  };
-
-  const handleBack = () => {
-    setErrors({});
-    if (currentStep <= 1) {
-      setModo(null);
-      setCurrentStep(0);
-      clearCache();
-    } else {
-      setCurrentStep((p) => p - 1);
-    }
-  };
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((p) => ({ ...p, [name]: value }));
-    if (errors[name]) setErrors((p) => { const n = { ...p }; delete n[name]; return n; });
-  };
-
-  const handleEmpleadoChange = (e) => {
-    const { name, value } = e.target;
-    setEmpleadoData((p) => ({ ...p, [name]: value }));
-    if (errors[name]) setErrors((p) => { const n = { ...p }; delete n[name]; return n; });
-  };
-
-  const handleClickCategory = (id) => setFormDataEnterprise((p) => ({ ...p, rubro_id: id }));
-
-  // ── Validación por paso (negocio) ─────────────────────────────────────────
-  const validateNegocioStep = () => {
-    let hasError = false;
-    setErrors({});
-    switch (currentStep) {
-      case 1:
-        if (!formData.email) { setErrors((p) => ({ ...p, email: "El correo es obligatorio" })); hasError = true; }
-        else if (!validateEmail(formData.email)) { setErrors((p) => ({ ...p, email: "Formato inválido" })); hasError = true; }
-        if (!PASSWORD_REQS.every(r => r(formData.password))) { setErrors((p) => ({ ...p, password: "La contraseña no cumple los requisitos" })); hasError = true; }
-        if (formData.password !== formData.confirmPassword) { setErrors((p) => ({ ...p, confirmPassword: "Las contraseñas no coinciden" })); hasError = true; }
-        break;
-      case 2:
-        if (!formData.nombre_completo.trim()) { setErrors((p) => ({ ...p, nombre_completo: "Obligatorio" })); hasError = true; }
-        if (!formData.numero_documento.trim()) { setErrors((p) => ({ ...p, numero_documento: "Obligatorio" })); hasError = true; }
-        if (!formData.telefono.trim()) { setErrors((p) => ({ ...p, telefono: "Obligatorio" })); hasError = true; }
-        break;
-      case 3:
-        if (!formData.businessName.trim()) { setErrors((p) => ({ ...p, businessName: "Obligatorio" })); hasError = true; }
-        if (!formData.nombre_empresa.trim()) { setErrors((p) => ({ ...p, nombre_empresa: "Obligatorio" })); hasError = true; }
-        if (!formData.ruc.trim()) { setErrors((p) => ({ ...p, ruc: "Obligatorio" })); hasError = true; }
-        break;
-    }
-    return !hasError;
-  };
-
-  // ── Validación por paso (empleado) ────────────────────────────────────────
-  const validateEmpleadoStep = () => {
-    let hasError = false;
-    setErrors({});
-    if (currentStep === 1) {
-      if (!empleadoData.email) { setErrors((p) => ({ ...p, email: "El correo es obligatorio" })); hasError = true; }
-      else if (!validateEmail(empleadoData.email)) { setErrors((p) => ({ ...p, email: "Formato inválido" })); hasError = true; }
-      if (!PASSWORD_REQS.every(r => r(empleadoData.password))) { setErrors((p) => ({ ...p, password: "La contraseña no cumple los requisitos" })); hasError = true; }
-    }
-    return !hasError;
-  };
-
-  // ── Continuar ─────────────────────────────────────────────────────────────
-  const handleContinue = async () => {
-    if (modo === 'negocio') {
-      const totalSteps = 3;
-      if (!validateNegocioStep()) return;
-      if (currentStep < totalSteps) { setCurrentStep((p) => p + 1); return; }
-
-      // Submit negocio
-      setIsLoading(true);
-      try {
-        const payload = {
-          email:            formData.email,
-          password:         formData.password,
-          nombre_completo:  formData.nombre_completo,
-          tipo_documento:   formData.tipo_documento,
-          numero_documento: formData.numero_documento,
-          telefono:         formData.telefono,
-          empresa: {
-            nombre_comercial: formData.businessName,
-            nombre_empresa:   formData.nombre_empresa,
-            ruc:              formData.ruc,
-            rubro_id:         formDataEnterprise.rubro_id,
-            plan_id:          4,
-          },
-        };
-        await REGISTER_USER(payload);
-        clearCache();
-        toast.success("¡Cuenta creada exitosamente!");
-        router.push("/dashboard");
-      } catch {
-        toast.error("Error inesperado. Por favor intenta de nuevo.");
-        setIsLoading(false);
-      }
-    }
-
-    if (modo === 'empleado') {
-      if (currentStep === 1) {
-        if (!validateEmpleadoStep()) return;
-        setCurrentStep(2);
-        return;
-      }
-      // Step 2: QR/code — mockup, aún sin backend
-      toast.info("Funcionalidad de QR en desarrollo.");
-    }
-  };
-
-  // ── Render ────────────────────────────────────────────────────────────────
-  if (!hydrated) return null;
-  if (isLoading) return <PageLoader />;
-
-  // Shared card container
-  const CardShell = ({ children, wide = false }) => (
-    <div className="min-h-screen bg-[#F0F2F5] flex items-center justify-center p-4 font-sans">
-      <div
-        className={`bg-white w-full rounded-3xl shadow-2xl overflow-hidden border border-gray-100 ${wide ? 'max-w-2xl' : 'max-w-lg'}`}
-        style={{ minHeight: 580 }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-
-  // ── Selection screen ───────────────────────────────────────────────────────
-  if (!modo) {
-    return (
-      <CardShell wide>
-        <StepSelectMode onSelect={handleSelectModo} />
-      </CardShell>
-    );
+  const handleP1Change = e => {
+    const { name, value } = e.target
+    setFormP1(p => ({ ...p, [name]: value }))
+    if (errors[name]) setErrors(p => { const n = { ...p }; delete n[name]; return n })
   }
 
-  // ── Empleado flow ──────────────────────────────────────────────────────────
-  if (modo === 'empleado') {
-    const isLastStep = currentStep === 2;
-    return (
-      <CardShell>
-        <div className="flex flex-col h-full px-8 pt-7 pb-6 gap-6" style={{ minHeight: 580 }}>
+  const handleP3Change = e => {
+    const { name, value } = e.target
+    setFormP3(p => ({ ...p, [name]: value }))
+    if (errors[name]) setErrors(p => { const n = { ...p }; delete n[name]; return n })
+  }
 
-          {/* Step indicator */}
-          <EmpleadoStepper step={currentStep} />
+  const handleP4Change = e => {
+    const { name, value } = e.target
+    setFormP4(p => ({ ...p, [name]: value }))
+    if (errors[name]) setErrors(p => { const n = { ...p }; delete n[name]; return n })
+  }
 
-          {/* Logo */}
-          <Image src={URL_LOGO_FULL} width={160} height={48} alt="PuntoVenta360" />
+  // ── Validations ───────────────────────────────────────────────────────────
+  const validateP1 = () => {
+    const errs = {}
+    if (!formP1.email)                             errs.email = 'El correo es obligatorio'
+    else if (!validateEmail(formP1.email))         errs.email = 'Formato inválido'
+    if (!PASSWORD_REQS.every(r => r(formP1.password))) errs.password = 'La contraseña no cumple los requisitos'
+    if (formP1.password !== formP1.confirmPassword)    errs.confirmPassword = 'Las contraseñas no coinciden'
+    setErrors(errs)
+    return Object.keys(errs).length === 0
+  }
 
-          {/* Content */}
-          <div className="flex-1 overflow-y-auto">
-            {currentStep === 1 && (
-              <StepEmpleadoUsuario
-                formData={empleadoData}
-                onChange={handleEmpleadoChange}
-                errors={errors}
-              />
-            )}
-            {currentStep === 2 && (
-              <StepEmpleadoCodigo errors={errors} />
-            )}
-          </div>
+  const validateP3 = () => {
+    const errs = {}
+    if (!formP3.nombre_completo.trim())   errs.nombre_completo = 'Obligatorio'
+    if (!formP3.numero_documento.trim())  errs.numero_documento = 'Obligatorio'
+    if (!formP3.telefono.trim())          errs.telefono = 'Obligatorio'
+    setErrors(errs)
+    return Object.keys(errs).length === 0
+  }
 
-          {/* Footer buttons */}
-          <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+  const validateP4 = () => {
+    const errs = {}
+    if (!formP4.departamento) errs.departamento = 'Selecciona un departamento'
+    if (!formP4.ciudad)       errs.ciudad = 'Selecciona una provincia'
+    setErrors(errs)
+    return Object.keys(errs).length === 0
+  }
+
+  const handleReenviar = useCallback(async () => {
+    if (!token) return
+    const res = await reenviarCodigo(token)
+    if (res.ok) {
+      toast.success('Código reenviado')
+      setCooldown(60)
+    } else if (res.status === 429) {
+      const wait = res.data?.reintentar_en ?? 60
+      setCooldown(wait)
+      toast.warning(`Espera ${wait}s antes de reenviar`)
+    } else {
+      toast.error(res.message || 'No se pudo reenviar el código')
+    }
+  }, [token])
+
+  const handleContinue = async () => {
+    setErrors({})
+
+    if (step === 1) {
+      if (!validateP1()) return
+      setIsLoading(true)
+      const res = await registerUser({ email: formP1.email, password: formP1.password });
+      console.log('registerUser response:', res); 
+      setIsLoading(false)
+      if (res.status === 409) {
+        setErrors({ email: 'Este correo ya tiene una cuenta. Inicia sesión.' })
+        return
+      }
+      if (!res.ok) {
+        toast.error(res.message || 'Error al crear la cuenta')
+        return
+      }
+      setToken(res.data.token)
+      setEmail(formP1.email)
+      setCooldown(60)
+      setStep(2)
+      return
+    }
+
+    if (step === 2) {
+      const codigo = otp.join('')
+      if (codigo.length < 6) {
+        setErrors({ codigo: 'Ingresa los 6 dígitos del código' })
+        return
+      }
+      setIsLoading(true)
+      const res = await verificarEmailCodigo(codigo, token)
+      setIsLoading(false)
+      if (!res.ok) {
+        const intentos = res.data?.intentos_restantes
+        setErrors({
+          codigo: intentos != null
+            ? `Código incorrecto. ${intentos} intento${intentos !== 1 ? 's' : ''} restante${intentos !== 1 ? 's' : ''}`
+            : res.message || 'Código incorrecto',
+        })
+        setOtp(['', '', '', '', '', ''])
+        return
+      }
+      setStep(3)
+      return
+    }
+
+    if (step === 3) {
+      if (!validateP3()) return
+      setIsLoading(true)
+      const res = await actualizarDatosPersonales({
+        nombre_completo:  formP3.nombre_completo,
+        tipo_documento:   formP3.tipo_documento,
+        numero_documento: formP3.numero_documento,
+        telefono:         formP3.telefono,
+      }, token)
+      setIsLoading(false)
+      if (res.status === 409) {
+        setErrors({ numero_documento: 'Este documento ya está registrado en otra cuenta' })
+        return
+      }
+      if (!res.ok) {
+        toast.error(res.message || 'Error al guardar tus datos')
+        return
+      }
+      setStep(4)
+      return
+    }
+
+    if (step === 4) {
+      if (!validateP4()) return
+      setIsLoading(true)
+      const res = await actualizarUbicacion({
+        pais:         formP4.pais,
+        departamento: formP4.departamento,
+        provincia : formP4.provincia,
+        ciudad:       formP4.ciudad,
+        ...(formP4.codigo_postal ? { codigo_postal: formP4.codigo_postal } : {}),
+      }, token)
+      setIsLoading(false)
+      if (!res.ok) {
+        toast.error(res.message || 'Error al guardar la ubicación')
+        return
+      }
+      await setRegistrationSession({
+        access_token:   token,
+        email:          formP1.email,
+        nombre_completo: formP3.nombre_completo,
+      })
+      router.push('/dashboard')
+    }
+  }
+
+  const handleBack = () => {
+    setErrors({})
+    if (step > 1) setStep(s => s - 1)
+  }
+
+  if (isLoading) return <PageLoader />
+
+  const ctaLabel = step === 1 ? 'Continuar' : step === 4 ? 'Terminar registro' : step === 2 ? 'Verificar' : 'Continuar'
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-6" style={{ background: '#EEF2F7' }}>
+      <div
+        className="bg-white w-full max-w-[720px] rounded-3xl shadow-xl overflow-hidden"
+        style={{ border: '1px solid rgba(31,47,87,0.08)' }}
+      >
+        {/* Stepper */}
+        <SignupStepper currentStep={step} />
+
+        {/* Step content */}
+        {step === 1 && (
+          <StepCuenta formData={formP1} onChange={handleP1Change} errors={errors} />
+        )}
+        {step === 2 && (
+          <StepVerificarEmail
+            email={email}
+            otp={otp}
+            onChange={setOtp}
+            cooldown={cooldown}
+            onReenviar={handleReenviar}
+            errors={errors}
+          />
+        )}
+        {step === 3 && (
+          <StepDatosPersonales formData={formP3} onChange={handleP3Change} errors={errors} />
+        )}
+        {step === 4 && (
+          <StepUbicacion formData={formP4} onChange={handleP4Change} errors={errors} />
+        )}
+
+        {/* Footer */}
+        <div
+          className="flex items-center px-8 py-5"
+          style={{
+            borderTop:   '1px solid rgba(31,47,87,0.07)',
+            justifyContent: step === 1 ? 'flex-end' : 'space-between',
+          }}
+        >
+          {step > 1 && (
             <button
               onClick={handleBack}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-colors hover:bg-gray-50"
@@ -289,91 +260,16 @@ export default function SignUpPage() {
             >
               <ArrowLeft size={16} /> Atrás
             </button>
-            <button
-              onClick={handleContinue}
-              className="flex items-center gap-2 px-7 py-2.5 rounded-xl font-bold text-sm text-white transition-all active:scale-95"
-              style={{ background: '#198E7B' }}
-            >
-              {isLastStep ? 'Unirme' : 'Continuar'} <ArrowRight size={16} />
-            </button>
-          </div>
-
-        </div>
-      </CardShell>
-    );
-  }
-
-  // ── Negocio flow ───────────────────────────────────────────────────────────
-  const negocioTotalSteps = 3;
-  const isLastNegocioStep = currentStep === negocioTotalSteps;
-
-  return (
-    <div className="min-h-screen bg-[#F0F2F5] flex items-center justify-center p-6 font-sans">
-      <div
-        className="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row border border-gray-100"
-        style={{ minHeight: "680px" }}
-      >
-        <div className="flex-1 flex flex-col">
-
-          {/* Mobile header */}
-          <div className="md:hidden px-6 pt-5 pb-0">
-            <div className="flex items-center justify-between mb-1.5">
-              <Image src={URL_LOGO} alt="PV360" width={60} height={24} />
-              <span className="text-xs font-semibold text-gray-400">Paso {currentStep} de {negocioTotalSteps}</span>
-            </div>
-            <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#FE811F] rounded-full transition-all duration-300"
-                style={{ width: `${(currentStep / negocioTotalSteps) * 100}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Desktop header */}
-          <div className="hidden md:block px-10 pt-8 pb-0">
-            <HorizontalStepper currentStep={currentStep} />
-            <Image src={URL_LOGO_FULL} width={200} height={80} alt="PuntoVenta360" />
-          </div>
-
-          {/* Step content */}
-          <div className="flex-1 px-8 md:px-10 py-4 overflow-y-auto">
-            {currentStep === 1 && (
-              <StepOneSignUp formData={formData} handleInputChange={handleInputChange} errors={errors} />
-            )}
-            {currentStep === 2 && (
-              <StepTwoSignUp formData={formData} handleInputChange={handleInputChange} errors={errors} />
-            )}
-            {currentStep === 3 && (
-              <StepThreSignUp
-                formData={formData}
-                formDataEnterprise={formDataEnterprise}
-                errors={errors}
-                handleClickCategory={handleClickCategory}
-                handleInputChange={handleInputChange}
-              />
-            )}
-          </div>
-
-          {/* Footer */}
-          <div className="px-8 md:px-10 py-4 border-t border-gray-100 flex justify-between items-center">
-            <button
-              onClick={handleBack}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-colors hover:bg-gray-50"
-              style={{ color: currentStep === 1 ? '#ccc' : '#1F4363' }}
-            >
-              <ArrowLeft size={16} /> Atrás
-            </button>
-            <button
-              onClick={handleContinue}
-              className="flex items-center gap-2 px-7 py-2.5 rounded-xl font-bold text-sm bg-verdeAgua text-white hover:bg-verdeAgua/90 shadow-md shadow-orange-500/20 active:scale-95 transition-all"
-            >
-              {isLastNegocioStep ? "Finalizar" : "Continuar"}
-              <ArrowRight size={16} />
-            </button>
-          </div>
-
+          )}
+          <button
+            onClick={handleContinue}
+            className="flex items-center gap-2 px-7 py-3 rounded-xl font-bold text-sm text-white transition-all active:scale-95"
+            style={{ background: '#1F2F57' }}
+          >
+            {ctaLabel} <ArrowRight size={16} />
+          </button>
         </div>
       </div>
     </div>
-  );
+  )
 }

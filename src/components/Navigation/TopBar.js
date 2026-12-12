@@ -25,35 +25,38 @@ export default function TopBar() {
     const isLanding = pathname === '/';
 
     useEffect(() => {
-        if (!isLanding) return;
-        const onScroll = () => setScrolled(window.scrollY > 30);
+        const onScroll = () => setScrolled(window.scrollY > 20);
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
-    }, [isLanding]);
+    }, []);
 
     if (pathname.startsWith('/dashboard')) return null;
     if (pathname.startsWith('/login'))     return null;
     if (pathname.startsWith('/signup'))    return null;
 
     const transparent = isLanding && !scrolled;
+    const darkBg = transparent
+        ? 'transparent'
+        : isLanding
+            ? 'rgba(16,24,40,0.88)'
+            : scrolled
+                ? '#1F2F57'
+                : '#fff';
+    const onDark = darkBg !== '#fff';
 
     return (
         <nav
             className="fixed w-full z-50 transition-all duration-300"
             style={{
                 height: 70,
-                background: transparent
-                    ? 'transparent'
-                    : isLanding
-                        ? 'rgba(16,24,40,0.88)'
-                        : '#fff',
+                background: darkBg,
                 backdropFilter: !transparent ? 'blur(14px)' : undefined,
                 borderBottom: transparent
                     ? 'none'
-                    : isLanding
+                    : onDark
                         ? '1px solid rgba(255,255,255,0.07)'
                         : '1px solid rgba(31,67,99,0.08)',
-                boxShadow: transparent ? 'none' : isLanding ? '0 2px 24px rgba(0,0,0,0.25)' : '0 1px 8px rgba(0,0,0,0.05)',
+                boxShadow: transparent ? 'none' : onDark ? '0 2px 24px rgba(0,0,0,0.18)' : '0 1px 8px rgba(0,0,0,0.05)',
             }}
         >
             <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
@@ -111,7 +114,7 @@ export default function TopBar() {
 
                 {/* Mobile toggle */}
                 <button onClick={() => setIsOpen(!isOpen)} className="md:hidden p-1"
-                    style={{ color: isLanding ? '#fff' : '#1F2F57' }}>
+                    style={{ color: onDark ? '#fff' : '#1F2F57' }}>
                     {isOpen ? <X size={20} /> : <Menu size={20} />}
                 </button>
             </div>
